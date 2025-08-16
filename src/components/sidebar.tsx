@@ -1,0 +1,107 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { LucideIcon } from "lucide-react";
+import { createContext, useContext } from "react";
+
+interface SidebarProps {
+  children: React.ReactNode;
+  expanded: boolean;
+}
+
+const SidebarContext = createContext<boolean>(true);
+
+function Sidebar({ children, expanded }: SidebarProps) {
+  return (
+    <aside className="h-screen border-r shadow-md">
+      <nav className="h-full w-full flex flex-col">
+        {/* Header */}
+        <div className="flex p-5 pb-7 justify-start items-center">
+          <a
+            href="#"
+            className="flex items-center gap-2 font-medium cursor-pointer"
+          >
+            <div className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-md">
+              <img src="/Logo.svg" alt="Logo" className="size-5" />
+            </div>
+            {expanded ? <span>StockFlow</span> : null}
+          </a>
+        </div>
+
+        {/* Middle Menu */}
+        <SidebarContext.Provider value={expanded}>
+          <ul className="flex-1 px-3 items-center">{children}</ul>
+        </SidebarContext.Provider>
+
+        {/* Footer */}
+        <div className="flex p-4 gap-4 ">
+          <Avatar className="size-10">
+            <AvatarImage />
+            <AvatarFallback>KK</AvatarFallback>
+          </Avatar>
+          <div
+            className={`leading-5 truncate transition-all duration-300 ${
+              expanded ? "w-64" : "w-0"
+            }`}
+          >
+            <h4 className="font-semibold truncate">Karthikeyan Kosuri</h4>
+            <span className="text-muted-foreground truncate">
+              karthikeyankosuri@gmail.com
+            </span>
+          </div>
+        </div>
+      </nav>
+    </aside>
+  );
+}
+
+interface SidebarItemProps {
+  icon: LucideIcon;
+  text: string;
+  alert?: boolean;
+  active?: boolean;
+  onClick?: () => void;
+}
+
+function SidebarItem({
+  icon: Icon,
+  text,
+  alert,
+  active,
+  onClick,
+}: SidebarItemProps) {
+  const expanded = useContext(SidebarContext);
+  return (
+    <li
+      className={`relative flex items-center p-2 my-2 transition-colors duration-400 rounded-md group ${
+        active
+          ? "bg-gradient-to-r from-slate-100 to bg-slate-300 text-primary"
+          : "hover:bg-slate-200 text-primary"
+      }`}
+      onClick={onClick}
+    >
+      <Icon className="size-5" />
+      <span
+        className={`transition-all flex duration-100 overflow-hidden ${
+          expanded ? "w-64 ml-2" : "w-0 max-h-8"
+        }`}
+      >
+        {text}
+      </span>
+      {alert && (
+        <div
+          className={`rounded absolute size-2 bg-primary ${
+            expanded ? "right-2" : "top-2 right-1"
+          }`}
+        />
+      )}
+      {!expanded && (
+        <div
+          className={`absolute left-full rounded-md px-2 ml-5 py-2 bg-slate-200 invisible opacity-20 -translate-x-3 transition-all group-hover:visible group-hover:opacity-100 group-hover:translate-x-0 whitespace-nowrap`}
+        >
+          {text}
+        </div>
+      )}
+    </li>
+  );
+}
+
+export { Sidebar, SidebarItem };

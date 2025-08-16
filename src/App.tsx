@@ -1,0 +1,41 @@
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
+//Pages
+import Login from "./Pages/login";
+import Signup from "./Pages/signup";
+import MainLayout from "./Layouts/MainLayout";
+import HomePage from "./Pages/HomePage";
+import Statistics from "./Pages/ReportsPage";
+import Inventory from "./Pages/InventoryPage";
+import SupplierPage from "./Pages/Supplier&buyersPage";
+import SettingsPage from "./Pages/SettingsPage";
+import InventoryPage from "./Pages/rtemp";
+import Reports from "./Pages/ReportsPage";
+import Alerts from "./Pages/AlertsPage";
+import UsersAndRoles from "./Pages/users&rolesPage";
+import Audit from "./Pages/auditPage";
+
+function App() {
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<MainLayout/>}>
+          <Route index element={<HomePage/>}/>
+          <Route path="statistics" element={<Statistics/>}/>
+          <Route path="inventory" element={<Inventory/>}/>
+          <Route path="reports" element={<Reports/>}/>
+          <Route path="supplier&buyers" element={<SupplierPage/>}/>
+          <Route path="alerts" element={<Alerts/>}/>
+          <Route path="users" element={<UsersAndRoles/>}/>
+          <Route path="audits" element={<Audit/>}/>
+          <Route path="settings" element={<SettingsPage/>}/>
+        </Route>
+        <Route path="login" element={<Login />} />
+        <Route path="signup" element={<Signup />} />
+        <Route path="test" element={<InventoryPage/>}/>
+      </Routes>
+    </Router>
+  );
+}
+
+export default App;
