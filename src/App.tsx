@@ -9,7 +9,6 @@ import Statistics from "./Pages/ReportsPage";
 import Inventory from "./Pages/InventoryPage";
 import SupplierPage from "./Pages/Supplier&buyersPage";
 import SettingsPage from "./Pages/SettingsPage";
-import InventoryPage from "./Pages/rtemp";
 import Reports from "./Pages/ReportsPage";
 import Alerts from "./Pages/AlertsPage";
 import UsersAndRoles from "./Pages/users&rolesPage";
@@ -32,7 +31,6 @@ function App() {
         </Route>
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
-        <Route path="test" element={<InventoryPage/>}/>
       </Routes>
     </Router>
   );
