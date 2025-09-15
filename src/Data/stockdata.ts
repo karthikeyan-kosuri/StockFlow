@@ -1,4 +1,4 @@
-import type { Stock } from "@/components/Stockcolumn";
+import type { Stock } from "../components/Stockcolumn";
 const stockData: Stock[] = [
   {
     productName: "Full Cream Milk",
