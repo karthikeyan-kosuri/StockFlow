@@ -18,7 +18,8 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<MainLayout/>}>
+        <Route path="/" element={<Login />} />
+        <Route path="/dashboard" element={<MainLayout/>}>
           <Route index element={<HomePage/>}/>
           <Route path="statistics" element={<Statistics/>}/>
           <Route path="inventory" element={<Inventory/>}/>

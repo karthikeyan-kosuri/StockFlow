@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Sidebar, SidebarItem } from "../components/sidebar";
 import { Button } from "@/components/ui/button";
-import { ChevronLeftIcon, ChevronRightIcon, Search } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, Search, Menu, X } from "lucide-react";
 import { Outlet, useNavigate } from "react-router-dom";
 import items from "@/Data/sidebardata";
 import { Input } from "@/components/ui/input";
@@ -10,23 +10,61 @@ function MainLayout() {
   const navigate = useNavigate();
   //sidebar state
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   //set active sidebar
   const [activeSidebarItem, setactiveSidebarItem] = useState("Dashboard");
   //handles sidebar item click and shows page
   const handleMenuItemClick = (itemname: string, link: string) => {
     setactiveSidebarItem(itemname);
     navigate(link);
+    setMobileMenuOpen(false); // Close mobile menu after navigation
   };
+
+  // Handle window resize to manage sidebar state
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setSidebarExpanded(false);
+      } else {
+        setSidebarExpanded(true);
+      }
+    };
+
+    handleResize(); // Set initial state
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
+      {/* Mobile Menu Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
       <div
-        className={`flex-shrink-0 border-r transition-all duration-300 ${
+        className={`fixed md:relative z-50 h-full border-r bg-background shadow-md transition-all duration-300 ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        } ${
           sidebarExpanded ? "w-64" : "w-16"
         }`}
       >
         <Sidebar expanded={sidebarExpanded}>
+          {/* Mobile Close Button */}
+          <div className="flex justify-end p-2 md:hidden">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
           {items.map((item, index) => (
             <SidebarItem
               key={index}
@@ -40,23 +78,37 @@ function MainLayout() {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col h-full">
+      <main className="flex-1 flex flex-col h-full min-w-0">
         {/* Header */}
         <header className="flex items-center h-16 px-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+          {/* Mobile Menu Button */}
           <Button
             variant="secondary"
             size="icon"
-            className="mr-4"
+            className="mr-2 md:hidden"
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <Menu className="h-4 w-4" />
+          </Button>
+
+          {/* Desktop Sidebar Toggle */}
+          <Button
+            variant="secondary"
+            size="icon"
+            className="mr-4 hidden md:flex"
             onClick={() => setSidebarExpanded((curr) => !curr)}
           >
             {sidebarExpanded ? <ChevronLeftIcon /> : <ChevronRightIcon />}
           </Button>
-          <nav className="flex flex-1 items-center justify-between">
-            <h1 className="font-semibold text-primary text-xl">{activeSidebarItem}</h1>
-            <div className="relative w-full max-w-sm px-4">
-              <Search className="absolute left-7 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+
+          <nav className="flex flex-1 items-center justify-between min-w-0">
+            <h1 className="font-semibold text-primary text-lg md:text-xl truncate">
+              {activeSidebarItem}
+            </h1>
+            <div className="relative w-full max-w-xs md:max-w-sm px-2 md:px-4">
+              <Search className="absolute left-5 md:left-7 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
-                className="rounded-full w-full pl-9"
+                className="rounded-full w-full pl-8 md:pl-9 text-sm"
                 placeholder="Search..."
                 type="text"
               />

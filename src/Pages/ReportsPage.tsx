@@ -10,7 +10,7 @@ function Reports() {
           <TabsTrigger value="buyer"className="px-5 py-2">Buyer reports</TabsTrigger>
           <TabsTrigger value="stock"className="px-5 py-2">Stock reports</TabsTrigger>
         </TabsList>
-        <TabsContent></TabsContent>
+        <TabsContent value="transaction"></TabsContent>
       </Tabs>
     </div>
   );

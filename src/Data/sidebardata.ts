@@ -18,42 +18,42 @@ const items: Items[] = [
   {
     title: "Dashboard",
     icon: Home,
-    link: "/",
+    link: "/dashboard",
   },
   {
     title: "Inventory",
     icon: Package,
-    link: "/inventory",
+    link: "/dashboard/inventory",
   },
   {
     title:"Alerts",
     icon: Bell,
-    link:"/alerts",
+    link:"/dashboard/alerts",
   },
   {
     title: "Supplier & Buyers",
     icon: Handshake,
-    link: "/supplier&buyers",
+    link: "/dashboard/supplier&buyers",
   },
     {
     title: "Reports",
     icon: FolderClosedIcon,
-    link:"/reports",
+    link:"/dashboard/reports",
   },
     {
     title:"Users & Roles",
     icon: Users,
-    link:"/users",
+    link:"/dashboard/users",
   },
     {
     title:"Audit Log",
     icon: FileLock2,
-    link:"/audits",
+    link:"/dashboard/audits",
   },
   {
     title: "Settings",
     icon: Settings,
-    link: "/settings",
+    link: "/dashboard/settings",
   },
 ];
 export default items

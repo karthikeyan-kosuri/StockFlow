@@ -55,24 +55,24 @@ export default function Inventory() {
   };
 
   return (
-    <div className="flex w-full max-w-full flex-col">
+    <div className="flex w-full max-w-full flex-col p-4 md:p-6">
       <Tabs defaultValue="items">
-        <TabsList className="gap-2 m-2">
-          <TabsTrigger value="items" className="px-5 py-2">
+        <TabsList className="gap-2 m-2 grid w-full grid-cols-3">
+          <TabsTrigger value="items" className="px-3 md:px-5 py-2 text-xs md:text-sm">
             All Items
           </TabsTrigger>
-          <TabsTrigger value="stock-operations" className="px-5 py-2">
+          <TabsTrigger value="stock-operations" className="px-3 md:px-5 py-2 text-xs md:text-sm">
             Stock Operations
           </TabsTrigger>
-          <TabsTrigger value="stock-movement" className="px-5 py-2">
+          <TabsTrigger value="stock-movement" className="px-3 md:px-5 py-2 text-xs md:text-sm">
             Stock Movement
           </TabsTrigger>
         </TabsList>
 
         {/* All items tab */}
         <TabsContent value="items">
-          <div className="flex px-3 flex-row gap-3">
-            <div className="flex-1">
+          <div className="flex px-3 flex-col lg:flex-row gap-3">
+            <div className="flex-1 overflow-x-auto">
               <DataTable columns={columns} data={stockData} />
             </div>
           </div>
@@ -80,17 +80,17 @@ export default function Inventory() {
 
         {/* Stock operations tab */}
         <TabsContent value="stock-operations">
-          <div className="flex flex-row space-x-10 p-4">
+          <div className="flex flex-col lg:flex-row gap-4 md:gap-10 p-4">
             {/* Add Stock Card */}
-            <Card className="w-full max-w-md">
+            <Card className="w-full lg:max-w-md">
               <CardHeader>
-                <CardTitle className="text-3xl font-bold">Add Stock</CardTitle>
+                <CardTitle className="text-2xl md:text-3xl font-bold">Add Stock</CardTitle>
                 <CardDescription>
                   Add new stock items or update inventory.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Label htmlFor="productname">Product Name</Label>
                   <Input
                     id="productname"
@@ -219,10 +219,10 @@ export default function Inventory() {
         </TabsContent>
         <TabsContent value="stock-movement">
           <div className="p-4">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-10 px-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-10 px-2 mb-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Total stock worth</CardTitle>
+                  <CardTitle className="text-sm md:text-base">Total stock worth</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p>₹0.0</p>
@@ -230,7 +230,7 @@ export default function Inventory() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Total items</CardTitle>
+                  <CardTitle className="text-sm md:text-base">Total items</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p>0 items</p>
@@ -238,7 +238,7 @@ export default function Inventory() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Low stock Items</CardTitle>
+                  <CardTitle className="text-sm md:text-base">Low stock Items</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p>0 items</p>
@@ -246,19 +246,19 @@ export default function Inventory() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Stock Movement Summary</CardTitle>
+                  <CardTitle className="text-sm md:text-base">Stock Movement Summary</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-1">
-                    <p className="font-medium text-sm">Total stock sold:</p>
+                    <p className="font-medium text-xs md:text-sm">Total stock sold:</p>
                     <p className="text-right">120</p>
-                    <p className="font-medium text-sm">Total stock bought:</p>
+                    <p className="font-medium text-xs md:text-sm">Total stock bought:</p>
                     <p className="text-right">80</p>
                   </div>
                 </CardContent>
               </Card>
             </div>
-            <div className="grid grid-cols-2 my-10 px-2 space-x-10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-10 px-2">
               <Card>
                 <CardHeader>
                   <CardTitle>Category Distribution</CardTitle>

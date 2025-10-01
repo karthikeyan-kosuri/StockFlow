@@ -1,6 +1,14 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { LucideIcon } from "lucide-react";
 import { createContext, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Settings, LogOut } from "lucide-react";
 
 interface SidebarProps {
   children: React.ReactNode;
@@ -10,6 +18,16 @@ interface SidebarProps {
 const SidebarContext = createContext<boolean>(true);
 
 function Sidebar({ children, expanded }: SidebarProps) {
+  const navigate = useNavigate();
+
+  const handleSettingsClick = () => {
+    navigate("/dashboard/settings");
+  };
+
+  const handleLogoutClick = () => {
+    navigate("/");
+  };
+
   return (
     <aside className="h-screen border-r shadow-md">
       <nav className="h-full w-full flex flex-col">
@@ -32,22 +50,36 @@ function Sidebar({ children, expanded }: SidebarProps) {
         </SidebarContext.Provider>
 
         {/* Footer */}
-        <div className="flex p-4 gap-4 ">
-          <Avatar className="size-10">
-            <AvatarImage />
-            <AvatarFallback>KK</AvatarFallback>
-          </Avatar>
-          <div
-            className={`leading-5 truncate transition-all duration-300 ${
-              expanded ? "w-64" : "w-0"
-            }`}
-          >
-            <h4 className="font-semibold truncate">Karthikeyan Kosuri</h4>
-            <span className="text-muted-foreground truncate">
-              karthikeyankosuri@gmail.com
-            </span>
-          </div>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <div className="flex p-4 gap-4 cursor-pointer hover:bg-accent rounded-md mx-2 mb-2 transition-colors">
+              <Avatar className="size-10">
+                <AvatarImage />
+                <AvatarFallback>KK</AvatarFallback>
+              </Avatar>
+              <div
+                className={`leading-5 truncate transition-all duration-300 ${
+                  expanded ? "w-64" : "w-0"
+                }`}
+              >
+                <h4 className="font-semibold truncate">Karthikeyan Kosuri</h4>
+                <span className="text-muted-foreground truncate">
+                  karthikeyankosuri@gmail.com
+                </span>
+              </div>
+            </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem onClick={handleSettingsClick}>
+              <Settings className="mr-2 h-4 w-4" />
+              <span>Settings</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogoutClick}>
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Logout</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </nav>
     </aside>
   );
