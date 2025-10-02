@@ -1,1 +1,1 @@
-Inventory management website
+Inventory management website 
