@@ -13,7 +13,6 @@ export default function SettingsPage() {
     <div className="w-full p-4 md:p-6 space-y-4 md:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">Settings</h1>
           <p className="text-muted-foreground text-sm md:text-base">Manage your account and application preferences</p>
         </div>
         <Button className="w-full sm:w-auto">
