@@ -143,7 +143,7 @@ export default function BuyerReport(){
                       outerRadius={100}
                       label
                     >
-                      {buyerData.map((entry, index) => (
+                      {buyerData.map((_, index) => (
                         <Cell
                           key={`cell-${index}`}
                           fill={COLORS[index % COLORS.length]}

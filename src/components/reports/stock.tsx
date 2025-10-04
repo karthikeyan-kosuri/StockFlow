@@ -179,7 +179,7 @@ export default function StockReport() {
                     `${name} ${(percent * 100).toFixed(0)}%`
                   }
                 >
-                  {stockValueData.map((entry, index) => (
+                  {stockValueData.map((_, index) => (
                     <Cell
                       key={`cell-${index}`}
                       fill={COLORS[index % COLORS.length]}
