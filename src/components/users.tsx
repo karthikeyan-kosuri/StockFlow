@@ -5,14 +5,23 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge"
 import { Edit2, Trash2, UserPlus, Search, Filter, MoreVertical, Users, Shield, UserCheck, X } from "lucide-react"
 
+interface User {
+  id?: number;
+  name: string;
+  email: string;
+  role: string;
+  department: string;
+  status: string;
+}
+
 export default function UsersSection() {
   const [searchQuery, setSearchQuery] = useState("")
   const [showAddDialog, setShowAddDialog] = useState(false)
   const [showEditDialog, setShowEditDialog] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [showMoreMenu, setShowMoreMenu] = useState(null)
+  const [showMoreMenu, setShowMoreMenu] = useState<number|null>(null)
   const [showFilterDialog, setShowFilterDialog] = useState(false)
-  const [selectedUser, setSelectedUser] = useState(null)
+  const [selectedUser, setSelectedUser] = useState<User|null>(null)
   
   const users = [
     { name: "Ravi Kumar", email: "ravi@company.com", role: "staff", status: "active", department: "Engineering", joinDate: "Jan 2024" },
@@ -35,17 +44,17 @@ export default function UsersSection() {
     user.department.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  const handleEditUser = (user) => {
+  const handleEditUser = (user:User) => {
     setSelectedUser(user)
     setShowEditDialog(true)
   }
 
-  const handleDeleteUser = (user) => {
+  const handleDeleteUser = (user:User) => {
     setSelectedUser(user)
     setShowDeleteDialog(true)
   }
 
-  const handleMoreOptions = (user, index) => {
+  const handleMoreOptions = (user:User, index:number) => {
     setSelectedUser(user)
     setShowMoreMenu(showMoreMenu === index ? null : index)
   }
