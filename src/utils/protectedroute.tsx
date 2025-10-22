@@ -3,7 +3,7 @@ import { Navigate, Outlet } from "react-router-dom";
 
 export default function ProtectedRoute() {
 const API_BASE_URL =
-    import.meta.env.MODE === "production" ? "" : "http://localhost:3000";
+    import.meta.env.MODE === "production" ? "https://stockflow-n9d1.onrender.com/" : "http://localhost:3000";
   const [auth, setauth] = useState<null | Boolean>(null);
   useEffect(() => {
     const checkauth = async () => {

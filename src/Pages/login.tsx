@@ -22,7 +22,7 @@ function Login({ className, ...props }: React.ComponentProps<"form">) {
   const Navigate = useNavigate();
   //api base url
   const API_BASE_URL =
-    import.meta.env.MODE === "production" ? "" : "http://localhost:3000";
+    import.meta.env.MODE === "production" ? "https://stockflow-n9d1.onrender.com/" : "http://localhost:3000";
   //handle change
   const handlechange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;

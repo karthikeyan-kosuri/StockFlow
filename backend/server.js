@@ -9,7 +9,7 @@ const app = express();
 
 //global middlewares
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: ["http://localhost:5173","https://stock-flow-iota.vercel.app/"],
   methods:["GET","POST","PUT","DELETE"],
   credentials:true
 }))
