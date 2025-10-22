@@ -90,6 +90,17 @@ function Login({ className, ...props }: React.ComponentProps<"form">) {
                   Enter your email below to login to your account
                 </p>
               </div>
+              {formStatus.submitted && (
+                <div
+                  className={`${
+                    formStatus.success
+                      ? `text-green-500 border-green-500`
+                      : `text-red-500 border-red-500`
+                  }p-2 border-2 rounded-lg items-center text-center`}
+                >
+                  {formStatus.message}
+                </div>
+              )}
               <div className="grid gap-6">
                 <div className="grid gap-3">
                   <Label htmlFor="email">Email</Label>
