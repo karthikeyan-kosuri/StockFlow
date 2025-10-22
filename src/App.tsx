@@ -13,12 +13,14 @@ import Reports from "./Pages/ReportsPage";
 import Alerts from "./Pages/AlertsPage";
 import UsersAndRoles from "./Pages/users&rolesPage";
 import Audit from "./Pages/auditPage";
+import ProtectedRoute from "./utils/protectedroute";
 
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/" element={<Login />} />
+        <Route element={<ProtectedRoute/>}>
         <Route path="/dashboard" element={<MainLayout/>}>
           <Route index element={<HomePage/>}/>
           <Route path="statistics" element={<Statistics/>}/>
@@ -29,6 +31,7 @@ function App() {
           <Route path="users" element={<UsersAndRoles/>}/>
           <Route path="audits" element={<Audit/>}/>
           <Route path="settings" element={<SettingsPage/>}/>
+        </Route>
         </Route>
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />

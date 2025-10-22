@@ -23,9 +23,22 @@ function Sidebar({ children, expanded }: SidebarProps) {
   const handleSettingsClick = () => {
     navigate("/dashboard/settings");
   };
-
-  const handleLogoutClick = () => {
-    navigate("/");
+  const API_BASE_URL=import.meta.env.MODE==='production'?"":"http://localhost:3000";
+  const handleLogoutClick = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/logout`, {
+        method: "GET",
+        credentials: "include",
+      });
+      if (res.ok) {
+        navigate("/login");
+      } else {
+        console.error("logout failed");
+        navigate("/login");
+      }
+    } catch (error) {
+      navigate('/login');
+    }
   };
 
   return (
