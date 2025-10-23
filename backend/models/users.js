@@ -1,16 +1,17 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
+const { type } = require("os");
 const UserSchema = new mongoose.Schema(
   {
-    first_name: {
-      type: String,
-      required: [true, "First name is required"],
-      trim: true,
+    name:{
+      type:String,
+      default:"",
+      trim: true
     },
-    last_name: {
-      type: String,
-      required: [true, "Last name is required"],
-      trim: true,
+    organisationId:{
+      type:String,
+      default:"",
+      trim:true
     },
     email: {
       type: String,
@@ -31,8 +32,7 @@ const UserSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["staff", "manager", "admin"],
-      default: "staff",
+      enum: ["super_admin", "manager", "admin"],
     },
     permissions: {
       type: [String],
