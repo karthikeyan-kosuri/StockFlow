@@ -10,8 +10,8 @@ function Signup({ className, ...props }: React.ComponentProps<"form">) {
     email: "",
     password: "",
     confirmpass: "",
-    first_name: "",
-    last_name: "",
+    name: "",
+    organisationId:""
   });
   const [formStatus, setFormStatus] = useState<{
     submitted: boolean;
@@ -35,8 +35,9 @@ function Signup({ className, ...props }: React.ComponentProps<"form">) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      console.log(formdata)
       const res = await fetch(`${API_BASE_URL}/api/signup`, {
-        method: "POST",
+        method: "PUT",
         headers: {
           "content-type": "application/json",
         },
@@ -72,8 +73,8 @@ function Signup({ className, ...props }: React.ComponentProps<"form">) {
       email: "",
       password: "",
       confirmpass: "",
-      first_name: "",
-      last_name: "",
+      name: "",
+      organisationId: "",
     });
   };
   return (
@@ -114,6 +115,17 @@ function Signup({ className, ...props }: React.ComponentProps<"form">) {
               )}
               <div className="grid gap-5">
                 <div className="grid gap-3">
+                  <Label htmlFor="orgainisationId">Organisation Id</Label>
+                  <Input
+                    id="organisationId"
+                    type="text"
+                    placeholder="ORG-1234-TYU"
+                    onChange={handlechange}
+                    value={formdata.organisationId}
+                    required
+                  />
+                </div>
+                <div className="grid gap-3">
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
@@ -125,25 +137,14 @@ function Signup({ className, ...props }: React.ComponentProps<"form">) {
                   />
                 </div>
                 <div className="grid gap-3">
-                  <Label htmlFor="first_name">First Name</Label>
+                  <Label htmlFor="name">Name</Label>
                   <Input
-                    id="first_name"
+                    id="name"
                     type="text"
                     placeholder="Luke"
                     required
                     onChange={handlechange}
-                    value={formdata.first_name}
-                  />
-                </div>
-                <div className="grid gap-3">
-                  <Label htmlFor="last_name">Last Name</Label>
-                  <Input
-                    id="last_name"
-                    type="text"
-                    placeholder="Pearson"
-                    onChange={handlechange}
-                    value={formdata.last_name}
-                    required
+                    value={formdata.name}
                   />
                 </div>
                 <div className="grid gap-3">

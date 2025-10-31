@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
-const { type } = require("os");
 const UserSchema = new mongoose.Schema(
   {
     name:{
@@ -27,8 +26,7 @@ const UserSchema = new mongoose.Schema(
       trim: true,
     },
     password: {
-      type: String,
-      required: [true, "Password is required"],
+      type: String
     },
     role: {
       type: String,
@@ -44,7 +42,8 @@ const UserSchema = new mongoose.Schema(
 
 //hashing the password before saving
 UserSchema.pre("save",async function (next) {
-    const salt=await bcrypt.genSalt();
+  if(!this.isModified('password')) return next();
+  const salt=await bcrypt.genSalt();
     this.password=await bcrypt.hash(this.password,salt);
     next()
 })

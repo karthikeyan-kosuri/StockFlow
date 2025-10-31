@@ -1,9 +1,28 @@
-import { useState } from "react"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Edit2, Trash2, UserPlus, Search, Filter, MoreVertical, Users, Shield, UserCheck, X } from "lucide-react"
+import React, { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import {
+  Edit2,
+  Trash2,
+  UserPlus,
+  Search,
+  Filter,
+  MoreVertical,
+  Users,
+  Shield,
+  UserCheck,
+  X,
+} from "lucide-react";
+import { ToggleSwitch } from "./ui/toggleswitch";
 
 interface User {
   id?: number;
@@ -15,60 +34,194 @@ interface User {
 }
 
 export default function UsersSection() {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [showAddDialog, setShowAddDialog] = useState(false)
-  const [showEditDialog, setShowEditDialog] = useState(false)
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [showMoreMenu, setShowMoreMenu] = useState<number|null>(null)
-  const [showFilterDialog, setShowFilterDialog] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<User|null>(null)
-  
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState<number | null>(null);
+  const [showFilterDialog, setShowFilterDialog] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [Permissions, setPermissions] = useState<{ [key: string]: boolean }>({
+    addManager: false,
+    deleteUser: false,
+    auditlog: false,
+    inventoryops: false,
+    viewreports: true,
+    alerts: true,
+    supplierandbuyerops: false,
+  });
+  const [formdata, setformdata] = useState({
+    organisationId: "",
+    email: "",
+    role: "",
+    permissions: [],
+  });
+  const [formstatus, setformstatus] = useState<{
+    submitted: boolean;
+    success: boolean;
+    message: string;
+  }>({
+    submitted: false,
+    success: false,
+    message: "",
+  });
   const users = [
-    { name: "Ravi Kumar", email: "ravi@company.com", role: "staff", status: "active", department: "Engineering", joinDate: "Jan 2024" },
-    { name: "Anita Mehta", email: "anita@company.com", role: "manager", status: "active", department: "Operations", joinDate: "Mar 2023" },
-    { name: "Karan Singh", email: "karan@company.com", role: "staff", status: "inactive", department: "Sales", joinDate: "Aug 2023" },
-    { name: "Priya Sharma", email: "priya@company.com", role: "admin", status: "active", department: "IT", joinDate: "Dec 2022" },
-    { name: "Vikram Patel", email: "vikram@company.com", role: "staff", status: "active", department: "Marketing", joinDate: "Feb 2024" },
-    { name: "Sneha Reddy", email: "sneha@company.com", role: "manager", status: "active", department: "HR", joinDate: "May 2023" },
-  ]
+    {
+      name: "Ravi Kumar",
+      email: "ravi@company.com",
+      role: "staff",
+      status: "active",
+      department: "Engineering",
+      joinDate: "Jan 2024",
+    },
+    {
+      name: "Anita Mehta",
+      email: "anita@company.com",
+      role: "manager",
+      status: "active",
+      department: "Operations",
+      joinDate: "Mar 2023",
+    },
+    {
+      name: "Karan Singh",
+      email: "karan@company.com",
+      role: "staff",
+      status: "inactive",
+      department: "Sales",
+      joinDate: "Aug 2023",
+    },
+    {
+      name: "Priya Sharma",
+      email: "priya@company.com",
+      role: "admin",
+      status: "active",
+      department: "IT",
+      joinDate: "Dec 2022",
+    },
+    {
+      name: "Vikram Patel",
+      email: "vikram@company.com",
+      role: "staff",
+      status: "active",
+      department: "Marketing",
+      joinDate: "Feb 2024",
+    },
+    {
+      name: "Sneha Reddy",
+      email: "sneha@company.com",
+      role: "manager",
+      status: "active",
+      department: "HR",
+      joinDate: "May 2023",
+    },
+  ];
 
   const stats = [
     { label: "Total Users", value: users.length.toString(), icon: Users },
-    { label: "Active Users", value: users.filter(u => u.status === "active").length.toString(), icon: UserCheck },
-    { label: "Managers & Admins", value: users.filter(u => u.role === "manager" || u.role === "admin").length.toString(), icon: Shield },
-  ]
+    {
+      label: "Active Users",
+      value: users.filter((u) => u.status === "active").length.toString(),
+      icon: UserCheck,
+    },
+    {
+      label: "Managers & Admins",
+      value: users
+        .filter((u) => u.role === "manager" || u.role === "admin")
+        .length.toString(),
+      icon: Shield,
+    },
+  ];
 
-  const filteredUsers = users.filter(user => 
-    user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.department.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+  const handleFormdata = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const API_BASE_URL =
+      import.meta.env.MODE === "production"
+        ? "https://stockflow-n9d1.onrender.com"
+        : "http://localhost:3000";
+    try {
+      const permissionsArray = Object.keys(Permissions).filter(
+        (key) => Permissions[key]
+      );
+      const payload = { ...formdata, permissions: permissionsArray };
+      console.log(payload)
+      const res = await fetch(`${API_BASE_URL}/api/dev/create-user`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setformstatus({
+          submitted: true,
+          success: true,
+          message: data.message || "User created successfully",
+        });
+      } else {
+        setformstatus({
+          submitted: true,
+          success: false,
+          message: "Please enter valid details",
+        });
+      }
+    } catch (error) {
+      setformstatus({
+        submitted: false,
+        success: false,
+        message: "Something went wrong. Please try again later.",
+      });
+    }
+  };
+  const handlechange = async (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
+    const { id, value } = e.target;
+    setformdata((prev) => ({ ...prev, [id]: value }));
+  };
+  const handletoggle = (key: any) => {
+    setPermissions((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+  const filteredUsers = users.filter(
+    (user) =>
+      user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.department.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
-  const handleEditUser = (user:User) => {
-    setSelectedUser(user)
-    setShowEditDialog(true)
-  }
+  const handleEditUser = (user: User) => {
+    setSelectedUser(user);
+    setShowEditDialog(true);
+  };
 
-  const handleDeleteUser = (user:User) => {
-    setSelectedUser(user)
-    setShowDeleteDialog(true)
-  }
+  const handleDeleteUser = (user: User) => {
+    setSelectedUser(user);
+    setShowDeleteDialog(true);
+  };
 
-  const handleMoreOptions = (user:User, index:number) => {
-    setSelectedUser(user)
-    setShowMoreMenu(showMoreMenu === index ? null : index)
-  }
+  const handleMoreOptions = (user: User, index: number) => {
+    setSelectedUser(user);
+    setShowMoreMenu(showMoreMenu === index ? null : index);
+  };
 
   return (
     <div className="flex flex-col w-full gap-6 bg-background min-h-screen">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {stats.map((stat, index) => (
-          <div key={index} className="bg-card rounded-lg p-5 shadow-sm border border-border hover:shadow-md transition-shadow">
+          <div
+            key={index}
+            className="bg-card rounded-lg p-5 shadow-sm border border-border hover:shadow-md transition-shadow"
+          >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                <p className="text-3xl font-bold text-foreground mt-1">{stat.value}</p>
+                <p className="text-sm font-medium text-muted-foreground">
+                  {stat.label}
+                </p>
+                <p className="text-3xl font-bold text-foreground mt-1">
+                  {stat.value}
+                </p>
               </div>
               <div className="bg-primary p-3 rounded-lg">
                 <stat.icon className="h-6 w-6 text-primary-foreground" />
@@ -92,15 +245,15 @@ export default function UsersSection() {
             />
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="flex items-center gap-2"
               onClick={() => setShowFilterDialog(true)}
             >
               <Filter className="h-4 w-4" />
               <span className="hidden sm:inline">Filter</span>
             </Button>
-            <Button 
+            <Button
               className="flex items-center gap-2"
               onClick={() => setShowAddDialog(true)}
             >
@@ -120,7 +273,9 @@ export default function UsersSection() {
                 <TableHead className="font-semibold">Role</TableHead>
                 <TableHead className="font-semibold">Status</TableHead>
                 <TableHead className="font-semibold">Joined</TableHead>
-                <TableHead className="text-right font-semibold">Actions</TableHead>
+                <TableHead className="text-right font-semibold">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -130,11 +285,18 @@ export default function UsersSection() {
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm">
-                          {user.name.split(' ').map(n => n[0]).join('')}
+                          {user.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")}
                         </div>
                         <div>
-                          <p className="font-medium text-foreground">{user.name}</p>
-                          <p className="text-sm text-muted-foreground">{user.email}</p>
+                          <p className="font-medium text-foreground">
+                            {user.name}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {user.email}
+                          </p>
                         </div>
                       </div>
                     </TableCell>
@@ -143,7 +305,13 @@ export default function UsersSection() {
                     </TableCell>
                     <TableCell>
                       <Badge
-                        variant={user.role === "admin" ? "destructive" : user.role === "manager" ? "secondary" : "outline"}
+                        variant={
+                          user.role === "admin"
+                            ? "destructive"
+                            : user.role === "manager"
+                            ? "secondary"
+                            : "outline"
+                        }
                         className="capitalize"
                       >
                         {user.role}
@@ -151,40 +319,48 @@ export default function UsersSection() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <span className={`h-2 w-2 rounded-full ${
-                          user.status === "active" ? "bg-green-500" : "bg-muted-foreground"
-                        }`}></span>
-                        <span className="text-sm text-foreground capitalize">{user.status}</span>
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            user.status === "active"
+                              ? "bg-green-500"
+                              : "bg-muted-foreground"
+                          }`}
+                        ></span>
+                        <span className="text-sm text-foreground capitalize">
+                          {user.status}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-muted-foreground text-sm">{user.joinDate}</span>
+                      <span className="text-muted-foreground text-sm">
+                        {user.joinDate}
+                      </span>
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1 relative">
-                        <Button 
-                          variant="ghost" 
+                        <Button
+                          variant="ghost"
                           size="icon"
                           onClick={() => handleEditUser(user)}
                         >
                           <Edit2 className="h-4 w-4" />
                         </Button>
-                        <Button 
-                          variant="ghost" 
+                        <Button
+                          variant="ghost"
                           size="icon"
                           onClick={() => handleDeleteUser(user)}
                           className="text-destructive hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
-                        <Button 
-                          variant="ghost" 
+                        <Button
+                          variant="ghost"
                           size="icon"
                           onClick={() => handleMoreOptions(user, index)}
                         >
                           <MoreVertical className="h-4 w-4" />
                         </Button>
-                        
+
                         {/* More Options Dropdown */}
                         {showMoreMenu === index && (
                           <div className="absolute right-0 top-12 w-48 bg-popover border border-border rounded-lg shadow-lg z-10">
@@ -210,8 +386,12 @@ export default function UsersSection() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
-                    No users found matching "{searchQuery}". Try a different search term.
+                  <TableCell
+                    colSpan={6}
+                    className="text-center py-12 text-muted-foreground"
+                  >
+                    No users found matching "{searchQuery}". Try a different
+                    search term.
                   </TableCell>
                 </TableRow>
               )}
@@ -222,96 +402,233 @@ export default function UsersSection() {
         {/* Footer */}
         <div className="flex items-center justify-between p-4 border-t border-border bg-muted/30">
           <p className="text-sm text-muted-foreground">
-            Showing <span className="font-medium text-foreground">{filteredUsers.length}</span> of <span className="font-medium text-foreground">{users.length}</span> users
+            Showing{" "}
+            <span className="font-medium text-foreground">
+              {filteredUsers.length}
+            </span>{" "}
+            of{" "}
+            <span className="font-medium text-foreground">{users.length}</span>{" "}
+            users
           </p>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled>Previous</Button>
-            <Button variant="outline" size="sm" disabled>Next</Button>
+            <Button variant="outline" size="sm" disabled>
+              Previous
+            </Button>
+            <Button variant="outline" size="sm" disabled>
+              Next
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Add User Dialog */}
       {showAddDialog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowAddDialog(false)}>
-          <div className="bg-card rounded-lg p-6 w-full max-w-md shadow-xl border border-border" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          onClick={() => setShowAddDialog(false)}
+        >
+          <div
+            className="bg-card rounded-lg p-6 w-full max-w-3xl shadow-xl border border-border"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-foreground">Add New User</h2>
-              <Button variant="ghost" size="icon" onClick={() => setShowAddDialog(false)}>
+              <h2 className="text-xl font-bold text-foreground">
+                Add New User
+              </h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowAddDialog(false)}
+              >
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Name</label>
-                <Input placeholder="Enter full name" />
+            {formstatus.submitted && (
+              <div
+                className={`p-2 my-3 border rounded-lg items-center justify-center ${
+                  formstatus.success
+                    ? `text-green-500 border-green-500`
+                    : `text-red-500 border-red-500`
+                }}`}
+              >
+                {formstatus.message}
+              </div>
+            )}
+            <form onSubmit={handleFormdata} className="grid grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-foreground block mb-2">
+                    Organisation ID
+                  </label>
+                  <Input
+                    id="organisationId"
+                    type="text"
+                    placeholder="ORG-1234-TYU"
+                    value={formdata.organisationId}
+                    onChange={handlechange}
+                  ></Input>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground block mb-2">
+                    Email
+                  </label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="user@company.com"
+                    value={formdata.email}
+                    onChange={handlechange}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground block mb-2">
+                    Role
+                  </label>
+                  <select
+                    id="role"
+                    className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground"
+                    onChange={handlechange}
+                    value={formdata.role}
+                  >
+                    <option value="">Select a role</option>
+                    <option value="manager">Manager</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Email</label>
-                <Input type="email" placeholder="user@company.com" />
+                <h2 className="text-md font-medium mb-2">Permissions</h2>
+                <div className="space-y-4">
+                  <ToggleSwitch
+                    label="Add Manager"
+                    checked={Permissions.addManager}
+                    onChange={() => handletoggle("addManager")}
+                  />
+                  <ToggleSwitch
+                    label="Delete User"
+                    checked={Permissions.deleteUser}
+                    onChange={() => handletoggle("deleteUser")}
+                  />
+                  <ToggleSwitch
+                    label="Audit Log Access"
+                    checked={Permissions.auditlog}
+                    onChange={() => handletoggle("auditlog")}
+                  />
+                  <ToggleSwitch
+                    label="Inventory Operations"
+                    checked={Permissions.inventoryops}
+                    onChange={() => handletoggle("inventoryops")}
+                  />
+                  <ToggleSwitch
+                    label="View Reports"
+                    checked={Permissions.viewreports}
+                    onChange={() => handletoggle("viewreports")}
+                  />
+                  <ToggleSwitch
+                    label="Alerts"
+                    checked={Permissions.alerts}
+                    onChange={() => handletoggle("alerts")}
+                  />
+                  <ToggleSwitch
+                    label="Supplier and Buyer operations"
+                    checked={Permissions.supplierandbuyerops}
+                    onChange={() => handletoggle("supplierandbuyerops")}
+                  />
+                </div>
               </div>
-              <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Role</label>
-                <select className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground">
-                  <option>Staff</option>
-                  <option>Manager</option>
-                  <option>Admin</option>
-                </select>
+              <div className="flex flex-row gap-10 pt-2 justify-end col-span-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowAddDialog(false)}
+                >
+                  Cancel
+                </Button>
+                <Button className="flex-1">Create User</Button>
               </div>
-              <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Department</label>
-                <Input placeholder="e.g., Engineering, Sales" />
-              </div>
-              <div className="flex gap-2 pt-4">
-                <Button variant="outline" className="flex-1" onClick={() => setShowAddDialog(false)}>Cancel</Button>
-                <Button className="flex-1" onClick={() => setShowAddDialog(false)}>Create User</Button>
-              </div>
-            </div>
+            </form>
           </div>
         </div>
       )}
 
       {/* Edit User Dialog */}
       {showEditDialog && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowEditDialog(false)}>
-          <div className="bg-card rounded-lg p-6 w-full max-w-md shadow-xl border border-border" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          onClick={() => setShowEditDialog(false)}
+        >
+          <div
+            className="bg-card rounded-lg p-6 w-full max-w-md shadow-xl border border-border"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-foreground">Edit User</h2>
-              <Button variant="ghost" size="icon" onClick={() => setShowEditDialog(false)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowEditDialog(false)}
+              >
                 <X className="h-4 w-4" />
               </Button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Name</label>
+                <label className="text-sm font-medium text-foreground block mb-2">
+                  Name
+                </label>
                 <Input defaultValue={selectedUser.name} />
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Email</label>
+                <label className="text-sm font-medium text-foreground block mb-2">
+                  Email
+                </label>
                 <Input type="email" defaultValue={selectedUser.email} />
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Role</label>
-                <select className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground" defaultValue={selectedUser.role}>
+                <label className="text-sm font-medium text-foreground block mb-2">
+                  Role
+                </label>
+                <select
+                  className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground"
+                  defaultValue={selectedUser.role}
+                >
                   <option value="staff">Staff</option>
                   <option value="manager">Manager</option>
                   <option value="admin">Admin</option>
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Department</label>
+                <label className="text-sm font-medium text-foreground block mb-2">
+                  Department
+                </label>
                 <Input defaultValue={selectedUser.department} />
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Status</label>
-                <select className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground" defaultValue={selectedUser.status}>
+                <label className="text-sm font-medium text-foreground block mb-2">
+                  Status
+                </label>
+                <select
+                  className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground"
+                  defaultValue={selectedUser.status}
+                >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
                 </select>
               </div>
               <div className="flex gap-2 pt-4">
-                <Button variant="outline" className="flex-1" onClick={() => setShowEditDialog(false)}>Cancel</Button>
-                <Button className="flex-1" onClick={() => setShowEditDialog(false)}>Save Changes</Button>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowEditDialog(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={() => setShowEditDialog(false)}
+                >
+                  Save Changes
+                </Button>
               </div>
             </div>
           </div>
@@ -320,20 +637,46 @@ export default function UsersSection() {
 
       {/* Delete Confirmation Dialog */}
       {showDeleteDialog && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowDeleteDialog(false)}>
-          <div className="bg-card rounded-lg p-6 w-full max-w-md shadow-xl border border-border" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          onClick={() => setShowDeleteDialog(false)}
+        >
+          <div
+            className="bg-card rounded-lg p-6 w-full max-w-md shadow-xl border border-border"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-foreground">Delete User</h2>
-              <Button variant="ghost" size="icon" onClick={() => setShowDeleteDialog(false)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowDeleteDialog(false)}
+              >
                 <X className="h-4 w-4" />
               </Button>
             </div>
             <p className="text-muted-foreground mb-6">
-              Are you sure you want to delete <span className="font-semibold text-foreground">{selectedUser.name}</span>? This action cannot be undone.
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-foreground">
+                {selectedUser.name}
+              </span>
+              ? This action cannot be undone.
             </p>
             <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={() => setShowDeleteDialog(false)}>Cancel</Button>
-              <Button variant="destructive" className="flex-1" onClick={() => setShowDeleteDialog(false)}>Delete User</Button>
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setShowDeleteDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                className="flex-1"
+                onClick={() => setShowDeleteDialog(false)}
+              >
+                Delete User
+              </Button>
             </div>
           </div>
         </div>
@@ -341,17 +684,31 @@ export default function UsersSection() {
 
       {/* Filter Dialog */}
       {showFilterDialog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowFilterDialog(false)}>
-          <div className="bg-card rounded-lg p-6 w-full max-w-md shadow-xl border border-border" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          onClick={() => setShowFilterDialog(false)}
+        >
+          <div
+            className="bg-card rounded-lg p-6 w-full max-w-md shadow-xl border border-border"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-foreground">Filter Users</h2>
-              <Button variant="ghost" size="icon" onClick={() => setShowFilterDialog(false)}>
+              <h2 className="text-xl font-bold text-foreground">
+                Filter Users
+              </h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowFilterDialog(false)}
+              >
                 <X className="h-4 w-4" />
               </Button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Role</label>
+                <label className="text-sm font-medium text-foreground block mb-2">
+                  Role
+                </label>
                 <select className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground">
                   <option value="">All Roles</option>
                   <option value="staff">Staff</option>
@@ -360,7 +717,9 @@ export default function UsersSection() {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Status</label>
+                <label className="text-sm font-medium text-foreground block mb-2">
+                  Status
+                </label>
                 <select className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground">
                   <option value="">All Statuses</option>
                   <option value="active">Active</option>
@@ -368,7 +727,9 @@ export default function UsersSection() {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground block mb-2">Department</label>
+                <label className="text-sm font-medium text-foreground block mb-2">
+                  Department
+                </label>
                 <select className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground">
                   <option value="">All Departments</option>
                   <option value="engineering">Engineering</option>
@@ -378,8 +739,19 @@ export default function UsersSection() {
                 </select>
               </div>
               <div className="flex gap-2 pt-4">
-                <Button variant="outline" className="flex-1" onClick={() => setShowFilterDialog(false)}>Clear</Button>
-                <Button className="flex-1" onClick={() => setShowFilterDialog(false)}>Apply Filters</Button>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowFilterDialog(false)}
+                >
+                  Clear
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={() => setShowFilterDialog(false)}
+                >
+                  Apply Filters
+                </Button>
               </div>
             </div>
           </div>
@@ -388,8 +760,11 @@ export default function UsersSection() {
 
       {/* Click outside to close more menu */}
       {showMoreMenu !== null && (
-        <div className="fixed inset-0 z-0" onClick={() => setShowMoreMenu(null)} />
+        <div
+          className="fixed inset-0 z-0"
+          onClick={() => setShowMoreMenu(null)}
+        />
       )}
     </div>
-  )
+  );
 }

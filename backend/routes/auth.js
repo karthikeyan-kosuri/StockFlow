@@ -3,7 +3,7 @@ const { signup,login, checkauth, logout } = require("../controllers/authControll
 const router = Router();
 
 //routes
-router.post("/signup", signup);
+router.put("/signup", signup);
 router.post("/login", login);
 router.get('/checkauth',checkauth)
 router.get('/logout',logout)

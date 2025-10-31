@@ -43,27 +43,30 @@ const createToken = (first_name, role) => {
 
 //signup
 const signup = async (req, res) => {
-  const { first_name, last_name, email, password, confirmpass } = req.body;
+  const { name, organisationId, email, password, confirmpass } = req.body;
   if (password === confirmpass) {
     try {
-      const newuser = await user.create({
-        first_name,
-        last_name,
-        email,
-        password,
-      });
-      const token = createToken(
-        newuser.first_name,
-        newuser.role,
-        newuser.permissions
-      );
-      res.cookie("jwt", token, {
-        httpOnly: true,
-        maxAge: maxAge * 1000,
-        secure: true,
-        sameSite: "none",
-      });
-      res.status(201).json({ msg: "User created successfully" });
+      const existinguser=await user.findOne({email:email,organisationId:organisationId});
+      if(existinguser && existinguser.password===undefined){
+        existinguser.name=name;
+        existinguser.password=password;
+        await existinguser.save();
+        const token = createToken(
+          existinguser.name,
+          existinguser.role,
+          existinguser.permissions
+        );
+        res.cookie("jwt", token, {
+          httpOnly: true,
+          maxAge: maxAge * 1000,
+          secure: true,
+          sameSite: "none",
+        });
+        res.status(201).json({ msg: "User created successfully" });
+      }
+      else{
+        return res.status(400).json({message:"Invalid Organisation ID or Email"})
+      }
     } catch (error) {
         res.status(400).json(handleError(error))
     }

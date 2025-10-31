@@ -1,7 +1,6 @@
 const user = require("../models/users");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-const users = require("../models/users");
 
 const handleError = (error) => {
   let errors = { first_name: "", last_name: "", email: "", password: "" };
@@ -145,4 +144,19 @@ const logout = (req, res) => {
   }
 };
 
-module.exports = { signup, login, checkauth, logout };
+const createUser = async (req, res) => {
+  const {organisationId,email,role,permissions}=req.body
+  console.log(req.body)
+  try {
+    const users=await user.create({organisationId,email,role,permissions})
+    console.log(users);
+    if(users){
+      res.status(201).json({message:"User created successfully"})
+    }
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({message:"Error creating user"})
+  }
+}
+
+module.exports = { signup, login, checkauth, logout,createUser };
