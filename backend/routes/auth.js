@@ -1,5 +1,6 @@
 const { Router } = require("express");
-const { signup,login, checkauth, logout } = require("../controllers/authController");
+const { signup,login, logout } = require("../controllers/authController");
+const { checkauth } = require("../middleware/checkauth");
 const router = Router();
 
 //routes

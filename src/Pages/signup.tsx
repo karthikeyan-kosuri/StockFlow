@@ -52,6 +52,13 @@ function Signup({ className, ...props }: React.ComponentProps<"form">) {
           success: true,
           message: "User registered successfully",
         });
+        setformdata({
+          email:"",
+          password:"",
+          name:"",
+          confirmpass:"",
+          organisationId:"",
+        })
         setTimeout(() => {
           Navigate("/dashboard");
         }, 1000);
@@ -61,6 +68,7 @@ function Signup({ className, ...props }: React.ComponentProps<"form">) {
           success: false,
           message: data.message,
         });
+        
       }
     } catch (error) {
       setFormStatus({

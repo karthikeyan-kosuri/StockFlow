@@ -35,8 +35,8 @@ const handleError=(error)=>{
 }
 //cookie generater
 const maxAge = 3 * 60 * 60;
-const createToken = (first_name, role) => {
-  return jwt.sign({ first_name, role }, process.env.JWT, {
+const createToken = (name, role,permissions) => {
+  return jwt.sign({ name, role,permissions }, process.env.JWT, {
     expiresIn: maxAge,
   });
 };
@@ -93,7 +93,7 @@ const login = async (req, res) => {
       error.code = "PASSWORD_MISMATCH";
       return res.status(400).json(handleError(error));
     }else{
-      const token = createToken(existinguser.first_name, existinguser.role);
+      const token = createToken(existinguser.name, existinguser.role,existinguser.permissions);
       res.cookie("jwt", token, {
         httpOnly: true,
         maxAge: maxAge * 1000,
@@ -106,19 +106,6 @@ const login = async (req, res) => {
     res.status(400).json(handleError(error));
   }
 };
-
-const checkauth = (req,res)=>{
-  const token=req.cookies?.jwt;
-  if(!token){
-    return res.status(401).json({msg:"Token not found"})
-  }
-  try {
-    const decoded=jwt.verify(token,process.env.JWT);
-    return res.status(200).json({msg:decoded})
-  } catch (error) {
-    return res.status(403).json({msg:"Invalid Token"})
-  }
-}
 
 const logout=(req,res)=>{
   try {
@@ -133,4 +120,4 @@ const logout=(req,res)=>{
   }
 }
 
-module.exports = { signup, login, checkauth,logout};
+module.exports = { signup, login,logout};

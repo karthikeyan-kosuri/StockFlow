@@ -33,8 +33,8 @@ const UserSchema = new mongoose.Schema(
       enum: ["super_admin", "manager", "admin"],
     },
     permissions: {
-      type: [String],
-      default: [],
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
     },
   },
   { timestamps: true }

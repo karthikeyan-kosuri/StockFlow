@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +23,39 @@ import {
   X,
 } from "lucide-react";
 import { ToggleSwitch } from "./ui/toggleswitch";
+import { rolesConfig } from "@/Data/permissionconfig";
+type RoleName = keyof typeof rolesConfig.roles;
+type jsonPermissions = typeof rolesConfig.roles.admin;
+type UIKey =
+  | "addManager"
+  | "deleteUser"
+  | "auditlog"
+  | "inventoryops"
+  | "viewreports"
+  | "alerts"
+  | "supplierandbuyerops";
+type UIPermissions = Record<UIKey, boolean>;
+// Bridges UI toggle keys to the nested permission structure expected by the backend
+const uiToJsonMapping: Record<
+  UIKey,
+  {
+    group: keyof jsonPermissions | "add_manager";
+    mode: "groupAll" | "subfield";
+    subfield?: string;
+  }
+> = {
+  addManager: {
+    group: "add_manager",
+    mode: "subfield",
+    subfield: "add_manager",
+  },
+  deleteUser: { group: "users", mode: "subfield", subfield: "delete" },
+  auditlog: { group: "audit_log", mode: "groupAll" },
+  inventoryops: { group: "inventory", mode: "groupAll" },
+  viewreports: { group: "reports", mode: "groupAll" },
+  alerts: { group: "alerts", mode: "groupAll" },
+  supplierandbuyerops: { group: "suppliers", mode: "groupAll" },
+};
 
 interface User {
   id?: number;
@@ -41,21 +74,107 @@ export default function UsersSection() {
   const [showMoreMenu, setShowMoreMenu] = useState<number | null>(null);
   const [showFilterDialog, setShowFilterDialog] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [Permissions, setPermissions] = useState<{ [key: string]: boolean }>({
-    addManager: false,
-    deleteUser: false,
-    auditlog: false,
-    inventoryops: false,
-    viewreports: true,
-    alerts: true,
-    supplierandbuyerops: false,
-  });
+
   const [formdata, setformdata] = useState({
     organisationId: "",
     email: "",
     role: "",
     permissions: [],
   });
+
+  const [UIPermissions, setUIPermissions] = useState<UIPermissions>({
+    addManager: false,
+    deleteUser: false,
+    auditlog: false,
+    inventoryops: false,
+    viewreports: false,
+    alerts: false,
+    supplierandbuyerops: false,
+  });
+  const [hasCustomPermissions, sethasCustomPermissions] = useState(false);
+  useEffect(() => {
+    const role = formdata.role as RoleName | "";
+    if (!role) {
+      setUIPermissions(uiFromJson(undefined));
+      sethasCustomPermissions(false);
+      return;
+    }
+    if (!hasCustomPermissions) {
+      const roleJson = rolesConfig.roles[role];
+      setUIPermissions(uiFromJson(roleJson));
+    }
+  }, [formdata.role, hasCustomPermissions]);
+  // Convert backend permission JSON into UI-friendly toggle states
+  const uiFromJson = (
+    jsonPerms?: Partial<jsonPermissions> & { add_manager?: boolean }
+  ): UIPermissions => {
+    const defaultUI: UIPermissions = {
+      addManager: false,
+      deleteUser: false,
+      auditlog: false,
+      inventoryops: false,
+      viewreports: false,
+      alerts: false,
+      supplierandbuyerops: false,
+    };
+
+    if (!jsonPerms) return defaultUI;
+
+    if ("add_manager" in jsonPerms)
+      defaultUI.addManager = !!jsonPerms.add_manager;
+    if ("users" in jsonPerms && jsonPerms.users)
+      defaultUI.deleteUser = !!(jsonPerms as any).users.delete;
+
+    const groupAll = (g: keyof jsonPermissions) => {
+      const grp = (jsonPerms as any)[g];
+      if (!grp || typeof grp !== "object") return false;
+      return Object.values(grp).some(Boolean);
+    };
+
+    defaultUI.auditlog = groupAll("audit_log");
+    defaultUI.inventoryops = groupAll("inventory");
+    defaultUI.viewreports = groupAll("reports");
+    defaultUI.alerts = groupAll("alerts");
+    defaultUI.supplierandbuyerops = groupAll("suppliers");
+
+    return defaultUI;
+  };
+  // Convert UI toggles back into the JSON payload shape the API expects
+  const jsonFromUi = (ui: UIPermissions,baseTemplate?: jsonPermissions | null): jsonPermissions => {const base: any = baseTemplate? JSON.parse(JSON.stringify(baseTemplate)): JSON.parse(JSON.stringify(rolesConfig.roles.admin));
+
+    (Object.keys(ui) as UIKey[]).forEach((k) => {
+      const mapping = uiToJsonMapping[k];
+      const val = ui[k];
+
+      if (mapping.group === "add_manager" && mapping.mode === "subfield") {
+        base.add_manager = !!val;
+        return;
+      }
+
+      const groupKey = mapping.group as keyof jsonPermissions;
+      if (mapping.mode === "groupAll") {
+        if (base[groupKey] && typeof base[groupKey] === "object") {
+          Object.keys(base[groupKey]).forEach((sub) => {
+            base[groupKey][sub] = !!val;
+          });
+        } else {
+          base[groupKey] = {};
+          const reference = (rolesConfig.roles.admin as any)[groupKey];
+          if (reference && typeof reference === "object") {
+            Object.keys(reference).forEach((sub) => {
+              base[groupKey][sub] = !!val;
+            });
+          }
+        }
+      } else if (mapping.mode === "subfield" && mapping.subfield) {
+        if (!base[groupKey]) base[groupKey] = {};
+        base[groupKey][mapping.subfield] = !!val;
+      }
+    });
+
+    return base as jsonPermissions;
+  };
+
   const [formstatus, setformstatus] = useState<{
     submitted: boolean;
     success: boolean;
@@ -132,6 +251,7 @@ export default function UsersSection() {
     },
   ];
 
+  // Submit new user with merged role template + custom permission toggles
   const handleFormdata = async (e: React.FormEvent) => {
     e.preventDefault();
     const API_BASE_URL =
@@ -139,11 +259,15 @@ export default function UsersSection() {
         ? "https://stockflow-n9d1.onrender.com"
         : "http://localhost:3000";
     try {
-      const permissionsArray = Object.keys(Permissions).filter(
-        (key) => Permissions[key]
+      const roleTemplate = formdata.role
+        ? rolesConfig.roles[formdata.role as RoleName]
+        : undefined;
+      const finalpermspayload = jsonFromUi(
+        UIPermissions,
+        roleTemplate ?? undefined
       );
-      const payload = { ...formdata, permissions: permissionsArray };
-      console.log(payload)
+      const payload = { ...formdata, permissions: finalpermspayload };
+      console.log(payload);
       const res = await fetch(`${API_BASE_URL}/api/dev/create-user`, {
         method: "POST",
         headers: {
@@ -174,15 +298,18 @@ export default function UsersSection() {
       });
     }
   };
-  const handlechange = async (
+  const handlechange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { id, value } = e.target;
     setformdata((prev) => ({ ...prev, [id]: value }));
   };
-  const handletoggle = (key: any) => {
-    setPermissions((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const handletoggle = (key: UIKey) => {
+    setUIPermissions((prev) => ({ ...prev, [key]: !prev[key] }));
+    sethasCustomPermissions(true);
   };
+  // Search across name/email/department
   const filteredUsers = users.filter(
     (user) =>
       user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -200,6 +327,7 @@ export default function UsersSection() {
     setShowDeleteDialog(true);
   };
 
+  // Toggle the contextual "more" menu for a given row
   const handleMoreOptions = (user: User, index: number) => {
     setSelectedUser(user);
     setShowMoreMenu(showMoreMenu === index ? null : index);
@@ -501,37 +629,37 @@ export default function UsersSection() {
                 <div className="space-y-4">
                   <ToggleSwitch
                     label="Add Manager"
-                    checked={Permissions.addManager}
+                    checked={UIPermissions.addManager}
                     onChange={() => handletoggle("addManager")}
                   />
                   <ToggleSwitch
                     label="Delete User"
-                    checked={Permissions.deleteUser}
+                    checked={UIPermissions.deleteUser}
                     onChange={() => handletoggle("deleteUser")}
                   />
                   <ToggleSwitch
                     label="Audit Log Access"
-                    checked={Permissions.auditlog}
+                    checked={UIPermissions.auditlog}
                     onChange={() => handletoggle("auditlog")}
                   />
                   <ToggleSwitch
                     label="Inventory Operations"
-                    checked={Permissions.inventoryops}
+                    checked={UIPermissions.inventoryops}
                     onChange={() => handletoggle("inventoryops")}
                   />
                   <ToggleSwitch
                     label="View Reports"
-                    checked={Permissions.viewreports}
+                    checked={UIPermissions.viewreports}
                     onChange={() => handletoggle("viewreports")}
                   />
                   <ToggleSwitch
                     label="Alerts"
-                    checked={Permissions.alerts}
+                    checked={UIPermissions.alerts}
                     onChange={() => handletoggle("alerts")}
                   />
                   <ToggleSwitch
                     label="Supplier and Buyer operations"
-                    checked={Permissions.supplierandbuyerops}
+                    checked={UIPermissions.supplierandbuyerops}
                     onChange={() => handletoggle("supplierandbuyerops")}
                   />
                 </div>
