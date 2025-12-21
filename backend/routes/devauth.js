@@ -1,4 +1,3 @@
-const { isArrowFunction } = require("typescript");
 const { signup, login, logout, checkauth, createUser } = require("../controllers/devauthController");
 const {checkauth2}=require('../middleware/checkauth');
 const router = require("express").Router();
