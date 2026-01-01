@@ -149,7 +149,6 @@ const createUser = async (req, res) => {
   console.log(req.body)
   try {
     const users=await user.create({organisationId,email,role,permissions})
-    console.log(users);
     if(users){
       res.status(201).json({message:"User created successfully"})
     }

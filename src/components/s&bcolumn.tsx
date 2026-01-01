@@ -16,6 +16,7 @@ export type SupplierBuyer = {
   name: string;
   type: "Supplier" | "Buyer";
   contact: string;
+  email: string;
   company: string;
   location: string;
 };
@@ -42,12 +43,16 @@ export const sbColumns: ColumnDef<SupplierBuyer>[] = [
     header: "Company",
   },
   {
-    accessorKey: "location",
-    header: "Location",
-  },
-  {
     accessorKey: "contact",
     header: "Contact",
+  },
+  {
+    accessorKey: "email",
+    header:"Email",
+  },
+  {
+    accessorKey: "location",
+    header: "Location",
   },
   {
     id: "actions",

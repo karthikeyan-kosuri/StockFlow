@@ -23,8 +23,10 @@ app.use((req, res, next) => {
 //routes
 const auth=require('./routes/auth');
 const devauth=require('./routes/devauth')
+const snb=require('./routes/snbroutes')
 app.use('/api/',auth);
 app.use('/api/dev/',devauth)
+app.use('/api/snb',snb)
 
 const mongooseOptions = {
   maxPoolSize: 10, // Maintain up to 10 socket connections

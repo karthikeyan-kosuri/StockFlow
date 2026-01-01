@@ -8,7 +8,7 @@ const checkauth=(req,res,next)=>{
   try{
     const decoded=jwt.verify(token,process.env.JWT)
     req.user=decoded;
-    return res.status(200).json({msg:decoded});
+    return next()
   }
   catch(error){
     return res.status(403).json({msg:"Invalid Token"});

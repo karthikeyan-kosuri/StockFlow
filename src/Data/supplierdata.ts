@@ -91,3 +91,31 @@ const suppliers: Supplier[] = [
 ]
 
 export default suppliers
+const API_BASE_URL =
+  import.meta.env.MODE === "production"
+    ? "https://stockflow-n9d1.onrender.com"
+    : "http://localhost:3000";
+const categoryOptions = [
+  { value: "raw materials", label: "Raw Materials" },
+  { value: "finished goods", label: "Finished Goods" },
+  { value: "logistics", label: "Logistics" },
+];
+const fetchSuppliersBuyers = async () => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/snb/get-suppliers-buyers`, {method: "GET", credentials:"include" });
+    const data = await res.json();
+    console.log(data);
+    if (res.ok) {
+      console.log(data);
+      return data;
+    } else {
+      console.error("Failed to fetch suppliers and buyers");
+      return [];
+    }
+  } catch (error) {
+    console.error("An error occurred while fetching suppliers and buyers");
+    return [];
+  }
+};
+
+export { fetchSuppliersBuyers,categoryOptions };
