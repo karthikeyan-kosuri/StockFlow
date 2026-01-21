@@ -1,7 +1,13 @@
 import { useState, useEffect } from "react";
 import { Sidebar, SidebarItem } from "../components/sidebar";
 import { Button } from "@/components/ui/button";
-import { ChevronLeftIcon, ChevronRightIcon, Search, Menu, X } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  Search,
+  Menu,
+  X,
+} from "lucide-react";
 import { Outlet, useNavigate } from "react-router-dom";
 import items from "@/Data/sidebardata";
 import { hasperms } from "@/lib/permchecker";
@@ -10,16 +16,11 @@ import { usePermissions } from "@/lib/permissioncontext";
 
 function MainLayout() {
   const navigate = useNavigate();
-  //get permissions from context
-  const permissions=usePermissions();
-    console.log("PERMS FROM CONTEXT:", permissions);
+  //get permissions and role from context
+  const userData = usePermissions();
+  const permissions = userData?.permissions;
+  const role = userData?.role;
 
-  items.forEach(item => {
-    console.log(
-      item.title,
-      hasperms(permissions, item.permission)
-    );
-  });
   //sidebar state
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -43,8 +44,8 @@ function MainLayout() {
     };
 
     handleResize(); // Set initial state
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   return (
@@ -60,10 +61,10 @@ function MainLayout() {
       {/* Sidebar */}
       <div
         className={`fixed md:relative z-50 h-full border-r bg-background shadow-md transition-all duration-300 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        } ${
-          sidebarExpanded ? "w-64" : "w-16"
-        }`}
+          mobileMenuOpen
+            ? "translate-x-0"
+            : "-translate-x-full md:translate-x-0"
+        } ${sidebarExpanded ? "w-64" : "w-16"}`}
       >
         <Sidebar expanded={sidebarExpanded}>
           {/* Mobile Close Button */}
@@ -76,16 +77,20 @@ function MainLayout() {
               <X className="h-4 w-4" />
             </Button>
           </div>
-          {
-            items.filter(item=>hasperms(permissions,item.permission)).map((item, index) => (
-            <SidebarItem
-              key={index}
-              icon={item.icon}
-              text={item.title}
-              active={activeSidebarItem === item.title}
-              onClick={() => handleMenuItemClick(item.title, item.link)}
-            />
-          ))}
+          {items
+            .filter(
+              (item) =>
+                role === "super_admin" || hasperms(permissions, item.permission)
+            )
+            .map((item, index) => (
+              <SidebarItem
+                key={index}
+                icon={item.icon}
+                text={item.title}
+                active={activeSidebarItem === item.title}
+                onClick={() => handleMenuItemClick(item.title, item.link)}
+              />
+            ))}
         </Sidebar>
       </div>
 

@@ -12,7 +12,7 @@ import SupplierPage from "./Pages/Supplier&buyersPage";
 import SettingsPage from "./Pages/SettingsPage";
 import Reports from "./Pages/ReportsPage";
 import Alerts from "./Pages/AlertsPage";
-import UsersAndRoles from "./Pages/users&rolesPage";
+import UsersAndRoles from "./Pages/usersPage";
 import Audit from "./Pages/auditPage";
 import ProtectedRoute from "./utils/protectedroute";
 import DevLogin from "./Pages/devlogin";

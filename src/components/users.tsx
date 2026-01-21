@@ -16,7 +16,6 @@ import {
   UserPlus,
   Search,
   Filter,
-  MoreVertical,
   Users,
   Shield,
   UserCheck,
@@ -24,8 +23,9 @@ import {
 } from "lucide-react";
 import { ToggleSwitch } from "./ui/toggleswitch";
 import { rolesConfig } from "@/Data/permissionconfig";
+
 type RoleName = keyof typeof rolesConfig.roles;
-type jsonPermissions = typeof rolesConfig.roles.admin;
+type JsonPermissions = typeof rolesConfig.roles.admin;
 type UIKey =
   | "addManager"
   | "deleteUser"
@@ -35,11 +35,35 @@ type UIKey =
   | "alerts"
   | "supplierandbuyerops";
 type UIPermissions = Record<UIKey, boolean>;
+
+interface User {
+  id?: number;
+  name: string;
+  email: string;
+  role: string;
+  organisationId: string;
+  status: string;
+  createdAt: string;
+}
+
+interface FormData {
+  organisationId: string;
+  email: string;
+  role: string;
+  permissions: JsonPermissions | [];
+}
+
+interface FormStatus {
+  submitted: boolean;
+  success: boolean;
+  message: string;
+}
+
 // Bridges UI toggle keys to the nested permission structure expected by the backend
 const uiToJsonMapping: Record<
   UIKey,
   {
-    group: keyof jsonPermissions | "add_manager";
+    group: keyof JsonPermissions | "add_manager";
     mode: "groupAll" | "subfield";
     subfield?: string;
   }
@@ -57,25 +81,16 @@ const uiToJsonMapping: Record<
   supplierandbuyerops: { group: "suppliers", mode: "groupAll" },
 };
 
-interface User {
-  id?: number;
-  name: string;
-  email: string;
-  role: string;
-  department: string;
-  status: string;
-}
-
 export default function UsersSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [showMoreMenu, setShowMoreMenu] = useState<number | null>(null);
   const [showFilterDialog, setShowFilterDialog] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
 
-  const [formdata, setformdata] = useState({
+  const [formData, setFormData] = useState<FormData>({
     organisationId: "",
     email: "",
     role: "",
@@ -91,22 +106,57 @@ export default function UsersSection() {
     alerts: false,
     supplierandbuyerops: false,
   });
-  const [hasCustomPermissions, sethasCustomPermissions] = useState(false);
+
+  const [hasCustomPermissions, setHasCustomPermissions] = useState(false);
+  const [formStatus, setFormStatus] = useState<FormStatus>({
+    submitted: false,
+    success: false,
+    message: "",
+  });
+
+  const stats = [
+    { label: "Total Users", value: users.length.toString(), icon: Users },
+    {
+      label: "Active Users",
+      value: users.filter((u) => u.status === "active").length.toString(),
+      icon: UserCheck,
+    },
+    {
+      label: "Managers & Admins",
+      value: users
+        .filter((u) => u.role === "manager" || u.role === "admin")
+        .length.toString(),
+      icon: Shield,
+    },
+  ];
+
+  const API_BASE_URL =
+    import.meta.env.MODE === "production"
+      ? "https://stockflow-n9d1.onrender.com"
+      : "http://localhost:3000";
+
+  // Fetch users on mount
   useEffect(() => {
-    const role = formdata.role as RoleName | "";
+    fetchUsers();
+  }, []);
+
+  // Update UI permissions when role changes
+  useEffect(() => {
+    const role = formData.role as RoleName | "";
     if (!role) {
       setUIPermissions(uiFromJson(undefined));
-      sethasCustomPermissions(false);
+      setHasCustomPermissions(false);
       return;
     }
     if (!hasCustomPermissions) {
       const roleJson = rolesConfig.roles[role];
       setUIPermissions(uiFromJson(roleJson));
     }
-  }, [formdata.role, hasCustomPermissions]);
+  }, [formData.role, hasCustomPermissions]);
+
   // Convert backend permission JSON into UI-friendly toggle states
   const uiFromJson = (
-    jsonPerms?: Partial<jsonPermissions> & { add_manager?: boolean }
+    jsonPerms?: Partial<JsonPermissions> & { add_manager?: boolean }
   ): UIPermissions => {
     const defaultUI: UIPermissions = {
       addManager: false,
@@ -125,7 +175,7 @@ export default function UsersSection() {
     if ("users" in jsonPerms && jsonPerms.users)
       defaultUI.deleteUser = !!(jsonPerms as any).users.delete;
 
-    const groupAll = (g: keyof jsonPermissions) => {
+    const groupAll = (g: keyof JsonPermissions) => {
       const grp = (jsonPerms as any)[g];
       if (!grp || typeof grp !== "object") return false;
       return Object.values(grp).some(Boolean);
@@ -139,8 +189,15 @@ export default function UsersSection() {
 
     return defaultUI;
   };
+
   // Convert UI toggles back into the JSON payload shape the API expects
-  const jsonFromUi = (ui: UIPermissions,baseTemplate?: jsonPermissions | null): jsonPermissions => {const base: any = baseTemplate? JSON.parse(JSON.stringify(baseTemplate)): JSON.parse(JSON.stringify(rolesConfig.roles.admin));
+  const jsonFromUi = (
+    ui: UIPermissions,
+    baseTemplate?: JsonPermissions | null
+  ): JsonPermissions => {
+    const base: any = baseTemplate
+      ? JSON.parse(JSON.stringify(baseTemplate))
+      : JSON.parse(JSON.stringify(rolesConfig.roles.admin));
 
     (Object.keys(ui) as UIKey[]).forEach((k) => {
       const mapping = uiToJsonMapping[k];
@@ -151,7 +208,7 @@ export default function UsersSection() {
         return;
       }
 
-      const groupKey = mapping.group as keyof jsonPermissions;
+      const groupKey = mapping.group as keyof JsonPermissions;
       if (mapping.mode === "groupAll") {
         if (base[groupKey] && typeof base[groupKey] === "object") {
           Object.keys(base[groupKey]).forEach((sub) => {
@@ -172,102 +229,23 @@ export default function UsersSection() {
       }
     });
 
-    return base as jsonPermissions;
+    return base as JsonPermissions;
   };
 
-  const [formstatus, setformstatus] = useState<{
-    submitted: boolean;
-    success: boolean;
-    message: string;
-  }>({
-    submitted: false,
-    success: false,
-    message: "",
-  });
-  const users = [
-    {
-      name: "Ravi Kumar",
-      email: "ravi@company.com",
-      role: "staff",
-      status: "active",
-      department: "Engineering",
-      joinDate: "Jan 2024",
-    },
-    {
-      name: "Anita Mehta",
-      email: "anita@company.com",
-      role: "manager",
-      status: "active",
-      department: "Operations",
-      joinDate: "Mar 2023",
-    },
-    {
-      name: "Karan Singh",
-      email: "karan@company.com",
-      role: "staff",
-      status: "inactive",
-      department: "Sales",
-      joinDate: "Aug 2023",
-    },
-    {
-      name: "Priya Sharma",
-      email: "priya@company.com",
-      role: "admin",
-      status: "active",
-      department: "IT",
-      joinDate: "Dec 2022",
-    },
-    {
-      name: "Vikram Patel",
-      email: "vikram@company.com",
-      role: "staff",
-      status: "active",
-      department: "Marketing",
-      joinDate: "Feb 2024",
-    },
-    {
-      name: "Sneha Reddy",
-      email: "sneha@company.com",
-      role: "manager",
-      status: "active",
-      department: "HR",
-      joinDate: "May 2023",
-    },
-  ];
-
-  const stats = [
-    { label: "Total Users", value: users.length.toString(), icon: Users },
-    {
-      label: "Active Users",
-      value: users.filter((u) => u.status === "active").length.toString(),
-      icon: UserCheck,
-    },
-    {
-      label: "Managers & Admins",
-      value: users
-        .filter((u) => u.role === "manager" || u.role === "admin")
-        .length.toString(),
-      icon: Shield,
-    },
-  ];
-
   // Submit new user with merged role template + custom permission toggles
-  const handleFormdata = async (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const API_BASE_URL =
-      import.meta.env.MODE === "production"
-        ? "https://stockflow-n9d1.onrender.com"
-        : "http://localhost:3000";
+
     try {
-      const roleTemplate = formdata.role
-        ? rolesConfig.roles[formdata.role as RoleName]
+      const roleTemplate = formData.role
+        ? rolesConfig.roles[formData.role as RoleName]
         : undefined;
-      const finalpermspayload = jsonFromUi(
+      const finalPermissionsPayload = jsonFromUi(
         UIPermissions,
         roleTemplate ?? undefined
       );
-      const payload = { ...formdata, permissions: finalpermspayload };
-      console.log(payload);
+      const payload = { ...formData, permissions: finalPermissionsPayload };
+
       const res = await fetch(`${API_BASE_URL}/api/dev/create-user`, {
         method: "POST",
         headers: {
@@ -277,44 +255,47 @@ export default function UsersSection() {
         credentials: "include",
       });
       const data = await res.json();
+
       if (res.ok) {
-        setformstatus({
+        setFormStatus({
           submitted: true,
           success: true,
           message: data.message || "User created successfully",
         });
       } else {
-        setformstatus({
+        setFormStatus({
           submitted: true,
           success: false,
           message: "Please enter valid details",
         });
       }
     } catch (error) {
-      setformstatus({
+      setFormStatus({
         submitted: false,
         success: false,
         message: "Something went wrong. Please try again later.",
       });
     }
   };
-  const handlechange = (
+
+  const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { id, value } = e.target;
-    setformdata((prev) => ({ ...prev, [id]: value }));
+    setFormData((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handletoggle = (key: UIKey) => {
+  const handleToggle = (key: UIKey) => {
     setUIPermissions((prev) => ({ ...prev, [key]: !prev[key] }));
-    sethasCustomPermissions(true);
+    setHasCustomPermissions(true);
   };
-  // Search across name/email/department
+
+  // Search across name/email/org ID
   const filteredUsers = users.filter(
     (user) =>
       user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.department.toLowerCase().includes(searchQuery.toLowerCase())
+      user.organisationId.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleEditUser = (user: User) => {
@@ -327,10 +308,31 @@ export default function UsersSection() {
     setShowDeleteDialog(true);
   };
 
-  // Toggle the contextual "more" menu for a given row
-  const handleMoreOptions = (user: User, index: number) => {
-    setSelectedUser(user);
-    setShowMoreMenu(showMoreMenu === index ? null : index);
+  const fetchUsers = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/users/get-users`, {
+        method: "GET",
+        credentials: "include",
+      });
+      if (res.ok){
+        const data = await res.json();
+        setUsers(data);
+      }
+      else{
+        return null;
+      }
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
   };
 
   return (
@@ -366,7 +368,7 @@ export default function UsersSection() {
           <div className="relative w-full sm:w-[350px]">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by name, email, or department..."
+              placeholder="Search by name, email, or org ID..."
               className="pl-10"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -397,10 +399,10 @@ export default function UsersSection() {
             <TableHeader>
               <TableRow className="bg-muted/50">
                 <TableHead className="font-semibold">User</TableHead>
-                <TableHead className="font-semibold">Department</TableHead>
+                <TableHead className="font-semibold">Org ID</TableHead>
                 <TableHead className="font-semibold">Role</TableHead>
                 <TableHead className="font-semibold">Status</TableHead>
-                <TableHead className="font-semibold">Joined</TableHead>
+                <TableHead className="font-semibold">Created At</TableHead>
                 <TableHead className="text-right font-semibold">
                   Actions
                 </TableHead>
@@ -429,7 +431,9 @@ export default function UsersSection() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-foreground">{user.department}</span>
+                      <span className="text-foreground font-mono text-sm">
+                        {user.organisationId}
+                      </span>
                     </TableCell>
                     <TableCell>
                       <Badge
@@ -461,11 +465,11 @@ export default function UsersSection() {
                     </TableCell>
                     <TableCell>
                       <span className="text-muted-foreground text-sm">
-                        {user.joinDate}
+                        {formatDate(user.createdAt)}
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-1 relative">
+                      <div className="flex justify-end gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -481,33 +485,6 @@ export default function UsersSection() {
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleMoreOptions(user, index)}
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-
-                        {/* More Options Dropdown */}
-                        {showMoreMenu === index && (
-                          <div className="absolute right-0 top-12 w-48 bg-popover border border-border rounded-lg shadow-lg z-10">
-                            <div className="p-1">
-                              <button className="w-full text-left px-3 py-2 text-sm hover:bg-accent rounded-md text-foreground">
-                                View Profile
-                              </button>
-                              <button className="w-full text-left px-3 py-2 text-sm hover:bg-accent rounded-md text-foreground">
-                                Reset Password
-                              </button>
-                              <button className="w-full text-left px-3 py-2 text-sm hover:bg-accent rounded-md text-foreground">
-                                Change Department
-                              </button>
-                              <button className="w-full text-left px-3 py-2 text-sm hover:bg-accent rounded-md text-foreground">
-                                View Activity Log
-                              </button>
-                            </div>
-                          </div>
-                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -518,8 +495,7 @@ export default function UsersSection() {
                     colSpan={6}
                     className="text-center py-12 text-muted-foreground"
                   >
-                    No users found matching "{searchQuery}". Try a different
-                    search term.
+                    No users found.
                   </TableCell>
                 </TableRow>
               )}
@@ -571,18 +547,21 @@ export default function UsersSection() {
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            {formstatus.submitted && (
+            {formStatus.submitted && (
               <div
-                className={`p-2 my-3 border rounded-lg items-center justify-center ${
-                  formstatus.success
-                    ? `text-green-500 border-green-500`
-                    : `text-red-500 border-red-500`
-                }}`}
+                className={`p-2 my-3 border rounded-lg flex items-center justify-center ${
+                  formStatus.success
+                    ? "text-green-500 border-green-500"
+                    : "text-red-500 border-red-500"
+                }`}
               >
-                {formstatus.message}
+                {formStatus.message}
               </div>
             )}
-            <form onSubmit={handleFormdata} className="grid grid-cols-2 gap-6">
+            <form
+              onSubmit={handleFormSubmit}
+              className="grid grid-cols-2 gap-6"
+            >
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium text-foreground block mb-2">
@@ -592,9 +571,9 @@ export default function UsersSection() {
                     id="organisationId"
                     type="text"
                     placeholder="ORG-1234-TYU"
-                    value={formdata.organisationId}
-                    onChange={handlechange}
-                  ></Input>
+                    value={formData.organisationId}
+                    onChange={handleInputChange}
+                  />
                 </div>
                 <div>
                   <label className="text-sm font-medium text-foreground block mb-2">
@@ -604,8 +583,8 @@ export default function UsersSection() {
                     id="email"
                     type="email"
                     placeholder="user@company.com"
-                    value={formdata.email}
-                    onChange={handlechange}
+                    value={formData.email}
+                    onChange={handleInputChange}
                   />
                 </div>
                 <div>
@@ -615,8 +594,8 @@ export default function UsersSection() {
                   <select
                     id="role"
                     className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground"
-                    onChange={handlechange}
-                    value={formdata.role}
+                    onChange={handleInputChange}
+                    value={formData.role}
                   >
                     <option value="">Select a role</option>
                     <option value="manager">Manager</option>
@@ -630,49 +609,52 @@ export default function UsersSection() {
                   <ToggleSwitch
                     label="Add Manager"
                     checked={UIPermissions.addManager}
-                    onChange={() => handletoggle("addManager")}
+                    onChange={() => handleToggle("addManager")}
                   />
                   <ToggleSwitch
                     label="Delete User"
                     checked={UIPermissions.deleteUser}
-                    onChange={() => handletoggle("deleteUser")}
+                    onChange={() => handleToggle("deleteUser")}
                   />
                   <ToggleSwitch
                     label="Audit Log Access"
                     checked={UIPermissions.auditlog}
-                    onChange={() => handletoggle("auditlog")}
+                    onChange={() => handleToggle("auditlog")}
                   />
                   <ToggleSwitch
                     label="Inventory Operations"
                     checked={UIPermissions.inventoryops}
-                    onChange={() => handletoggle("inventoryops")}
+                    onChange={() => handleToggle("inventoryops")}
                   />
                   <ToggleSwitch
                     label="View Reports"
                     checked={UIPermissions.viewreports}
-                    onChange={() => handletoggle("viewreports")}
+                    onChange={() => handleToggle("viewreports")}
                   />
                   <ToggleSwitch
                     label="Alerts"
                     checked={UIPermissions.alerts}
-                    onChange={() => handletoggle("alerts")}
+                    onChange={() => handleToggle("alerts")}
                   />
                   <ToggleSwitch
                     label="Supplier and Buyer operations"
                     checked={UIPermissions.supplierandbuyerops}
-                    onChange={() => handletoggle("supplierandbuyerops")}
+                    onChange={() => handleToggle("supplierandbuyerops")}
                   />
                 </div>
               </div>
               <div className="flex flex-row gap-10 pt-2 justify-end col-span-2">
                 <Button
+                  type="button"
                   variant="outline"
                   className="flex-1"
                   onClick={() => setShowAddDialog(false)}
                 >
                   Cancel
                 </Button>
-                <Button className="flex-1">Create User</Button>
+                <Button type="submit" className="flex-1">
+                  Create User
+                </Button>
               </div>
             </form>
           </div>
@@ -714,6 +696,12 @@ export default function UsersSection() {
               </div>
               <div>
                 <label className="text-sm font-medium text-foreground block mb-2">
+                  Organisation ID
+                </label>
+                <Input defaultValue={selectedUser.organisationId} />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground block mb-2">
                   Role
                 </label>
                 <select
@@ -724,12 +712,6 @@ export default function UsersSection() {
                   <option value="manager">Manager</option>
                   <option value="admin">Admin</option>
                 </select>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-foreground block mb-2">
-                  Department
-                </label>
-                <Input defaultValue={selectedUser.department} />
               </div>
               <div>
                 <label className="text-sm font-medium text-foreground block mb-2">
@@ -854,18 +836,6 @@ export default function UsersSection() {
                   <option value="inactive">Inactive</option>
                 </select>
               </div>
-              <div>
-                <label className="text-sm font-medium text-foreground block mb-2">
-                  Department
-                </label>
-                <select className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground">
-                  <option value="">All Departments</option>
-                  <option value="engineering">Engineering</option>
-                  <option value="sales">Sales</option>
-                  <option value="marketing">Marketing</option>
-                  <option value="hr">HR</option>
-                </select>
-              </div>
               <div className="flex gap-2 pt-4">
                 <Button
                   variant="outline"
@@ -884,14 +854,6 @@ export default function UsersSection() {
             </div>
           </div>
         </div>
-      )}
-
-      {/* Click outside to close more menu */}
-      {showMoreMenu !== null && (
-        <div
-          className="fixed inset-0 z-0"
-          onClick={() => setShowMoreMenu(null)}
-        />
       )}
     </div>
   );

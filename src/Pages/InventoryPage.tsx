@@ -58,13 +58,22 @@ export default function Inventory() {
     <div className="flex w-full max-w-full flex-col p-4 md:p-6">
       <Tabs defaultValue="items">
         <TabsList className="gap-2 m-2 grid w-full grid-cols-3">
-          <TabsTrigger value="items" className="px-3 md:px-5 py-2 text-xs md:text-sm">
+          <TabsTrigger
+            value="items"
+            className="px-3 md:px-5 py-2 text-xs md:text-sm"
+          >
             All Items
           </TabsTrigger>
-          <TabsTrigger value="stock-operations" className="px-3 md:px-5 py-2 text-xs md:text-sm">
+          <TabsTrigger
+            value="stock-operations"
+            className="px-3 md:px-5 py-2 text-xs md:text-sm"
+          >
             Stock Operations
           </TabsTrigger>
-          <TabsTrigger value="stock-movement" className="px-3 md:px-5 py-2 text-xs md:text-sm">
+          <TabsTrigger
+            value="stock-movement"
+            className="px-3 md:px-5 py-2 text-xs md:text-sm"
+          >
             Stock Movement
           </TabsTrigger>
         </TabsList>
@@ -84,81 +93,85 @@ export default function Inventory() {
             {/* Add Stock Card */}
             <Card className="w-full lg:max-w-md">
               <CardHeader>
-                <CardTitle className="text-2xl md:text-3xl font-bold">Add Stock</CardTitle>
+                <CardTitle className="text-2xl md:text-3xl font-bold">
+                  Add Stock
+                </CardTitle>
                 <CardDescription>
                   Add new stock items or update inventory.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <Label htmlFor="productname">Product Name</Label>
-                  <Input
-                    id="productname"
-                    placeholder="Enter Product Name"
-                    required
-                  />
+                <form>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <Label htmlFor="productname">Product Name</Label>
+                    <Input
+                      id="productname"
+                      placeholder="Enter Product Name"
+                      required
+                    />
 
-                  <Label>Category</Label>
-                  <Combobox
-                    options={categories}
-                    placeholder="Select category..."
-                  />
+                    <Label>Category</Label>
+                    <Combobox
+                      options={categories}
+                      placeholder="Select category..."
+                    />
 
-                  <Label htmlFor="sku">SKU/BARCODE</Label>
-                  <Input
-                    id="sku"
-                    type="text"
-                    placeholder="Enter SKU"
-                    required
-                  />
+                    <Label htmlFor="sku">SKU/BARCODE</Label>
+                    <Input
+                      id="sku"
+                      type="text"
+                      placeholder="Enter SKU"
+                      required
+                    />
 
-                  <Label htmlFor="description">Description</Label>
-                  <Input
-                    id="description"
-                    type="text"
-                    placeholder="Enter description"
-                  />
+                    <Label htmlFor="description">Description</Label>
+                    <Input
+                      id="description"
+                      type="text"
+                      placeholder="Enter description"
+                    />
 
-                  <Label htmlFor="quantity">Quantity</Label>
-                  <Input
-                    id="quantity"
-                    type="number"
-                    placeholder="Enter Quantity"
-                    required
-                  />
+                    <Label htmlFor="quantity">Quantity</Label>
+                    <Input
+                      id="quantity"
+                      type="number"
+                      placeholder="Enter Quantity"
+                      required
+                    />
 
-                  <Label htmlFor="units">Units</Label>
-                  <PopoverUnits />
+                    <Label htmlFor="units">Units</Label>
+                    <PopoverUnits />
 
-                  <Label htmlFor="costprice">Cost Price</Label>
-                  <Input
-                    id="costprice"
-                    type="number"
-                    placeholder="Enter Cost Price"
-                    required
-                  />
+                    <Label htmlFor="costprice">Cost Price</Label>
+                    <Input
+                      id="costprice"
+                      type="number"
+                      placeholder="Enter Cost Price"
+                      required
+                    />
 
-                  <Label htmlFor="sellingprice">Selling Price</Label>
-                  <Input
-                    id="sellingprice"
-                    type="number"
-                    placeholder="Enter Selling Price"
-                    required
-                  />
+                    <Label htmlFor="sellingprice">Selling Price</Label>
+                    <Input
+                      id="sellingprice"
+                      type="number"
+                      placeholder="Enter Selling Price"
+                      required
+                    />
 
-                  <Label htmlFor="supplierId">Supplier</Label>
-                  <Combobox
-                    options={supplieroptions}
-                    placeholder="Select supplier..."
-                  />
+                    <Label htmlFor="supplierId">Supplier</Label>
+                    <Combobox
+                      options={supplieroptions}
+                      placeholder="Select supplier..."
+                    />
 
-                  <Label htmlFor="minthreshold">Min Threshold</Label>
-                  <Input
-                    id="minthreshold"
-                    type="number"
-                    placeholder="Enter threshold"
-                  />
-                </div>
+                    <Label htmlFor="minthreshold">Min Threshold</Label>
+                    <Input
+                      id="minthreshold"
+                      type="number"
+                      placeholder="Enter threshold"
+                    />
+                  </div>
+                </form>
               </CardContent>
               <CardFooter>
                 <Button variant="outline">Add Stock</Button>
@@ -222,7 +235,9 @@ export default function Inventory() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-10 px-2 mb-6">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm md:text-base">Total stock worth</CardTitle>
+                  <CardTitle className="text-sm md:text-base">
+                    Total stock worth
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p>₹0.0</p>
@@ -230,7 +245,9 @@ export default function Inventory() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm md:text-base">Total items</CardTitle>
+                  <CardTitle className="text-sm md:text-base">
+                    Total items
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p>0 items</p>
@@ -238,7 +255,9 @@ export default function Inventory() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm md:text-base">Low stock Items</CardTitle>
+                  <CardTitle className="text-sm md:text-base">
+                    Low stock Items
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p>0 items</p>
@@ -246,13 +265,19 @@ export default function Inventory() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm md:text-base">Stock Movement Summary</CardTitle>
+                  <CardTitle className="text-sm md:text-base">
+                    Stock Movement Summary
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-1">
-                    <p className="font-medium text-xs md:text-sm">Total stock sold:</p>
+                    <p className="font-medium text-xs md:text-sm">
+                      Total stock sold:
+                    </p>
                     <p className="text-right">120</p>
-                    <p className="font-medium text-xs md:text-sm">Total stock bought:</p>
+                    <p className="font-medium text-xs md:text-sm">
+                      Total stock bought:
+                    </p>
                     <p className="text-right">80</p>
                   </div>
                 </CardContent>

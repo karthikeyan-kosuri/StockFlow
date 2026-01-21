@@ -46,7 +46,7 @@ const items: Items[] = [
     permission:'reports.view',
   },
     {
-    title:"Users & Roles",
+    title:"Users",
     icon: Users,
     link:"/dashboard/users",
     permission:'users.view'
