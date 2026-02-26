@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { LucideIcon } from "lucide-react";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
@@ -19,11 +19,44 @@ const SidebarContext = createContext<boolean>(true);
 
 function Sidebar({ children, expanded }: SidebarProps) {
   const navigate = useNavigate();
+  const [profileName, setProfileName] = useState("User");
+  const [profileRole, setProfileRole] = useState("");
 
   const handleSettingsClick = () => {
     navigate("/dashboard/settings");
   };
-  const API_BASE_URL=import.meta.env.MODE==='production'?"":"http://localhost:3000";
+  const API_BASE_URL =
+    import.meta.env.MODE === "production"
+      ? "https://stockflow-n9d1.onrender.com"
+      : "http://localhost:3000";
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/checkauth`, {
+          method: "GET",
+          credentials: "include",
+        });
+        if (!res.ok) return;
+
+        const data = await res.json();
+        setProfileName(data?.msg?.name || data?.msg?.first_name || "User");
+        setProfileRole(data?.msg?.role || "");
+      } catch (error) {
+        setProfileName("User");
+      }
+    };
+
+    loadProfile();
+  }, [API_BASE_URL]);
+
+  const profileInitials = useMemo(() => {
+    const parts = String(profileName).trim().split(" ").filter(Boolean);
+    if (parts.length === 0) return "U";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }, [profileName]);
+
   const handleLogoutClick = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/logout`, {
@@ -37,7 +70,7 @@ function Sidebar({ children, expanded }: SidebarProps) {
         navigate("/login");
       }
     } catch (error) {
-      navigate('/login');
+      navigate("/login");
     }
   };
 
@@ -68,16 +101,16 @@ function Sidebar({ children, expanded }: SidebarProps) {
             <div className="flex p-4 gap-4 cursor-pointer hover:bg-accent rounded-md mx-2 mb-2 transition-colors">
               <Avatar className="size-10">
                 <AvatarImage />
-                <AvatarFallback>KK</AvatarFallback>
+                <AvatarFallback>{profileInitials}</AvatarFallback>
               </Avatar>
               <div
                 className={`leading-5 truncate transition-all duration-300 ${
                   expanded ? "w-64" : "w-0"
                 }`}
               >
-                <h4 className="font-semibold truncate">Karthikeyan Kosuri</h4>
+                <h4 className="font-semibold truncate">{profileName}</h4>
                 <span className="text-muted-foreground truncate">
-                  karthikeyankosuri@gmail.com
+                  {profileRole || "Logged in"}
                 </span>
               </div>
             </div>

@@ -1,115 +1,28 @@
-import type { Stock } from "../components/Stockcolumn";
-const stockData: Stock[] = [
-  {
-    productName: "Full Cream Milk",
-    category: "Dairy",
-    sku: "SKU1001",
-    description: "1L tetra pack full cream milk",
-    units: 120,
-    costPrice: 40,
-    sellingPrice: 48,
-    supplier: "SUP001",
-    stockMinThreshold: 30,
-  },
-  {
-    productName: "Cheddar Cheese",
-    category: "Dairy",
-    sku: "SKU1002",
-    description: "200g block of cheddar cheese",
-    units: 80,
-    costPrice: 150,
-    sellingPrice: 180,
-    supplier: "SUP002",
-    stockMinThreshold: 20,
-  },
-  {
-    productName: "Brown Bread",
-    category: "Bakery",
-    sku: "SKU1003",
-    description: "400g whole wheat brown bread loaf",
-    units: 200,
-    costPrice: 25,
-    sellingPrice: 35,
-    supplier: "SUP003",
-    stockMinThreshold: 40,
-  },
-  {
-    productName: "Basmati Rice",
-    category: "Grains",
-    sku: "SKU1004",
-    description: "5kg pack of premium basmati rice",
-    units: 50,
-    costPrice: 450,
-    sellingPrice: 520,
-    supplier: "SUP004",
-    stockMinThreshold: 15,
-  },
-  {
-    productName: "Olive Oil",
-    category: "Grocery",
-    sku: "SKU1005",
-    description: "1L extra virgin olive oil bottle",
-    units: 60,
-    costPrice: 350,
-    sellingPrice: 420,
-    supplier: "SUP005",
-    stockMinThreshold: 20,
-  },
-  {
-    productName: "Green Tea",
-    category: "Beverages",
-    sku: "SKU1006",
-    description: "100 tea bags pack of green tea",
-    units: 90,
-    costPrice: 120,
-    sellingPrice: 150,
-    supplier: "SUP006",
-    stockMinThreshold: 25,
-  },
-  {
-    productName: "Tomato Ketchup",
-    category: "Condiments",
-    sku: "SKU1007",
-    description: "500g squeeze bottle of tomato ketchup",
-    units: 110,
-    costPrice: 80,
-    sellingPrice: 100,
-    supplier: "SUP007",
-    stockMinThreshold: 30,
-  },
-  {
-    productName: "Potato Chips",
-    category: "Snacks",
-    sku: "SKU1008",
-    description: "150g salted potato chips pack",
-    units: 150,
-    costPrice: 40,
-    sellingPrice: 55,
-    supplier: "SUP008",
-    stockMinThreshold: 35,
-  },
-  {
-    productName: "Shampoo",
-    category: "Personal Care",
-    sku: "SKU1009",
-    description: "200ml anti-dandruff shampoo",
-    units: 95,
-    costPrice: 180,
-    sellingPrice: 220,
-    supplier: "SUP009",
-    stockMinThreshold: 25,
-  },
-  {
-    productName: "Toothpaste",
-    category: "Personal Care",
-    sku: "SKU1010",
-    description: "100g herbal toothpaste",
-    units: 130,
-    costPrice: 60,
-    sellingPrice: 75,
-    supplier: "SUP010",
-    stockMinThreshold: 40,
-  },
-];
+const API_BASE_URL =
+  import.meta.env.MODE === "production"
+    ? "https://stockflow-n9d1.onrender.com"
+    : "http://localhost:3000";
 
-export default stockData;
+export const fetchInventoryItems = async () => {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/api/inventory/get-inventory-items`,
+      {
+        method: "GET",
+        credentials: "include",
+      },
+    );
+    const data = await res.json();
+    console.log(data);
+    if (res.ok) {
+      console.log(data);
+      return data;
+    } else {
+      console.error("Failed to fetch inventory items");
+      return [];
+    }
+  } catch (error) {
+    console.error("An error occurred while fetching inventory items");
+    return [];
+  }
+};

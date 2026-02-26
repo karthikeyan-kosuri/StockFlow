@@ -38,16 +38,19 @@ export default function SupplierPage() {
     success: Boolean;
     message: String;
   }>({ submitted: false, success: false, message: "" });
+  
   const API_BASE_URL =
     import.meta.env.MODE === "production"
       ? "https://stockflow-n9d1.onrender.com"
       : "http://localhost:3000";
+
   const handlechange = async (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { id, value } = e.target;
     setformdata((prev) => ({ ...prev, [id]: value }));
   };
+
   const handlesubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {

@@ -1,11 +1,39 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChartContainer, type ChartConfig, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid } from "recharts";
-import { Package, TrendingUp, AlertTriangle, DollarSign, Users, ShoppingCart } from "lucide-react";
-import stockData from "@/Data/stockdata";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChartContainer,
+  type ChartConfig,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
+import {
+  Package,
+  TrendingUp,
+  AlertTriangle,
+  DollarSign,
+  Users,
+  ShoppingCart,
+} from "lucide-react";
+import { fetchInventoryItems } from "@/Data/stockdata";
 import chartData from "@/Data/Chartdata";
 import inflowData from "@/Data/stockinflowdata";
 import suppliers from "@/Data/supplierdata";
+import { useEffect, useState } from "react";
 
 const chartConfig = {
   Dairy: { label: "Dairy", color: "hsl(var(--chart-1))" },
@@ -19,24 +47,44 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function HomePage() {
+  const [inventoryData, setInventoryData] = useState<any[]>([]);
+
+  useEffect(() => {
+    const loadData = async () => {
+      const data = await fetchInventoryItems();
+      setInventoryData(data);
+    };
+    loadData();
+  }, []);
+
   // Calculate metrics
-  const totalProducts = stockData.length;
-  const totalValue = stockData.reduce((sum, item) => sum + (item.units * item.costPrice), 0);
-  const lowStockItems = stockData.filter(item => item.units <= item.stockMinThreshold).length;
+  const totalProducts = inventoryData.length;
+  const totalValue = inventoryData.reduce(
+    (sum, item) => sum + Number(item.stock?.quantity || 0),
+    0,
+  );
+  const lowStockItems = inventoryData.filter(
+    (item) =>
+      Number(item.stock?.quantity || 0) <= Number(item.stock?.minLevel || 0),
+  ).length;
   const totalSuppliers = suppliers.length;
 
   return (
     <div className="w-full p-4 md:p-6 space-y-4 md:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <h1 className="text-2xl md:text-3xl font-bold">Dashboard</h1>
-        <p className="text-muted-foreground text-sm md:text-base">Welcome back! Here's your inventory overview.</p>
+        <p className="text-muted-foreground text-sm md:text-base">
+          Welcome back! Here's your inventory overview.
+        </p>
       </div>
 
       {/* Key Metrics */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Products</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Total Products
+            </CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -47,29 +95,37 @@ export default function HomePage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Value</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Quantity</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{totalValue.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">Inventory value</p>
+            <div className="text-2xl font-bold">
+              {totalValue.toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">Inventory quantity</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Low Stock Alerts</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Low Stock Alerts
+            </CardTitle>
             <AlertTriangle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{lowStockItems}</div>
-            <p className="text-xs text-muted-foreground">Items below threshold</p>
+            <p className="text-xs text-muted-foreground">
+              Items below threshold
+            </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Suppliers</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Active Suppliers
+            </CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -84,12 +140,20 @@ export default function HomePage() {
         <Card>
           <CardHeader>
             <CardTitle>Stock by Category</CardTitle>
-            <CardDescription>Distribution of products across categories</CardDescription>
+            <CardDescription>
+              Distribution of products across categories
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[250px] md:max-h-[300px]">
+            <ChartContainer
+              config={chartConfig}
+              className="mx-auto aspect-square max-h-[250px] md:max-h-[300px]"
+            >
               <PieChart>
-                <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel />}
+                />
                 <Pie
                   data={chartData}
                   dataKey="value"
@@ -139,18 +203,31 @@ export default function HomePage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4 max-h-64 overflow-y-auto">
-              {stockData
-                .filter(item => item.units <= item.stockMinThreshold)
+              {inventoryData
+                .filter(
+                  (item) =>
+                    Number(item.stock?.quantity || 0) <=
+                    Number(item.stock?.minLevel || 0),
+                )
                 .slice(0, 5)
                 .map((item, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50">
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50"
+                  >
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium truncate">{item.productName}</p>
-                      <p className="text-sm text-muted-foreground">{item.category}</p>
+                      <p className="font-medium truncate">{item.itemName}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {item.category}
+                      </p>
                     </div>
                     <div className="text-right ml-2">
-                      <p className="font-medium">{item.units} units</p>
-                      <p className="text-sm text-muted-foreground">Min: {item.stockMinThreshold}</p>
+                      <p className="font-medium">
+                        {item.stock?.quantity || 0} units
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Min: {item.stock?.minLevel || 0}
+                      </p>
                     </div>
                   </div>
                 ))}

@@ -17,8 +17,6 @@ export type Stock = {
   sku: string;
   description: string;
   units: number;
-  costPrice: number;
-  sellingPrice: number;
   supplier: string;
   stockMinThreshold: number;
 };
@@ -52,52 +50,6 @@ export const columns: ColumnDef<Stock>[] = [
   {
     accessorKey: "units",
     header: "Units",
-  },
-  {
-    accessorKey: "costPrice",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Cost Price
-          <ArrowUpDown className="h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("costPrice"));
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "INR",
-      }).format(amount);
-
-      return <div className="text-right">{formatted}</div>;
-    },
-  },
-  {
-    accessorKey: "sellingPrice",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Selling Price
-          <ArrowUpDown className="h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("sellingPrice"));
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "INR",
-      }).format(amount);
-
-      return <div className="text-right">{formatted}</div>;
-    },
   },
   {
     accessorKey: "supplier",
